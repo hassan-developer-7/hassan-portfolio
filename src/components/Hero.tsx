@@ -1,62 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import DotGrid from "@/components/DotGrid";
 
 const STACK_BADGES = ["MERN", "Next.js", "NestJS", "TypeScript", "REST & GraphQL"];
-
-/* ── Dot-grid canvas background ───────────────────────────────────────── */
-function DotGrid() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx    = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let raf: number = 0;
-
-    const draw = () => {
-      const { width, height } = canvas;
-      ctx.clearRect(0, 0, width, height);
-
-      const gap  = 28;
-      const cols = Math.ceil(width  / gap);
-      const rows = Math.ceil(height / gap);
-
-      for (let c = 0; c <= cols; c++) {
-        for (let r = 0; r <= rows; r++) {
-          ctx.beginPath();
-          ctx.arc(c * gap, r * gap, 1, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(99,102,241,0.18)"; // indigo-500 at low opacity
-          ctx.fill();
-        }
-      }
-    };
-
-    const resize = () => {
-      canvas.width  = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      draw();
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
-    return () => {
-      window.removeEventListener("resize", resize);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 h-full w-full pointer-events-none select-none"
-      aria-hidden="true"
-    />
-  );
-}
 
 /* ── Orbiting code card decoration ────────────────────────────────────── */
 function CodeCard() {
