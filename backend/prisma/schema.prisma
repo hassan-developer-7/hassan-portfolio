@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Projects ──────────────────────────────────────────────────────────────────
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(120)
+  description String   @db.Text
+  category    Category
+  stack       String[]
+  liveUrl     String   @db.VarChar(500)
+  githubUrl   String   @db.VarChar(500)
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum Category {
+  Frontend
+  Backend
+  FullStack
+}
+
+// ── Certificates ──────────────────────────────────────────────────────────────
+
+model Certificate {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(200)
+  issuer        String   @db.VarChar(200)
+  issueDate     DateTime @db.Date
+  credentialUrl String   @db.VarChar(500)
+  imageUrl      String   @db.VarChar(500)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ── Contact Messages ──────────────────────────────────────────────────────────
+
+model ContactMessage {
+  id        Int           @id @default(autoincrement())
+  name      String        @db.VarChar(120)
+  email     String        @db.VarChar(254)
+  subject   String        @db.VarChar(200)
+  body      String        @db.Text
+  status    MessageStatus @default(UNREAD)
+  createdAt DateTime      @default(now())
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+// ── Admin User ────────────────────────────────────────────────────────────────
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
