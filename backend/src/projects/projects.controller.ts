@@ -10,15 +10,14 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import { Category } from '@prisma/client';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectResponseDto } from './dto/project-response.dto';
-
-// NOTE: @UseGuards(JwtAuthGuard) will be applied to POST / PATCH / DELETE
-// once AuthModule is implemented in the next slice.
 
 @Controller('projects')
 export class ProjectsController {
@@ -40,12 +39,14 @@ export class ProjectsController {
     return this.projectsService.findOne(id);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   create(@Body() dto: CreateProjectDto): Promise<ProjectResponseDto> {
     return this.projectsService.create(dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -54,6 +55,7 @@ export class ProjectsController {
     return this.projectsService.update(id, dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number): Promise<ProjectResponseDto> {
     return this.projectsService.remove(id);

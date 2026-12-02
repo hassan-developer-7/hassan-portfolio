@@ -6,14 +6,16 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import { MessageStatus } from '@prisma/client';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ContactService } from './contact.service';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { MessageResponseDto } from './dto/message-response.dto';
 
-// NOTE: GET /:id, PATCH /:id/status, and DELETE /:id are protected admin routes.
-// They will be added with @UseGuards(JwtAuthGuard) once AuthModule is implemented.
+// NOTE: GET /:id, PATCH /:id/status, and DELETE /:id will be added
+// in a future slice once the full admin dashboard routes are needed.
 
 @Controller('contact')
 export class ContactController {
@@ -27,6 +29,7 @@ export class ContactController {
     return this.contactService.create(dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll(
     @Query('status') status?: MessageStatus,
