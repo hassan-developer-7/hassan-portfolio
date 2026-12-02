@@ -45,6 +45,7 @@ My-portfolio/                  ← repo root (this directory)
 | Frontend framework | Next.js 16 (App Router) |
 | Frontend language | TypeScript (strict mode) |
 | Styling | Tailwind CSS 4 — utility-first, no external component libraries |
+| Animation | `framer-motion` (UI transitions), `three` (3D WebGL scenes) |
 | Backend framework | NestJS 10 |
 | Backend language | TypeScript (strict mode) |
 | ORM | Prisma |
@@ -63,30 +64,63 @@ My-portfolio/                  ← repo root (this directory)
 | Token | Value |
 |---|---|
 | Background | `#0a0a0a` |
-| Primary accent | `indigo-500` / `indigo-600` (Tailwind) |
-| Surface cards | `#111118` |
+| Surface cards | `#111113` |
+| Primary gold accent | `#C5A46D` |
+| Light gold / hover | `#D8BD8A` |
 | Body text (muted) | `zinc-400` / `zinc-500` |
 | Font | Geist Sans (loaded via `next/font/google`) |
+| Brand handle | `hassan developer` (GitHub + Instagram) |
 
 - Dark mode is the **only** supported mode. Do not add `prefers-color-scheme`
   media queries or light-mode variants.
-- Accent touches (borders, glows, gradients) use `indigo-500` at reduced
-  opacity (`/10`, `/20`, `/40`). Violet and sky are acceptable secondaries for
-  decorative gradients only.
+- All accent touches (borders, glows, gradients, button fills) must use the
+  gold palette (`#C5A46D` primary, `#D8BD8A` hover/highlight) at appropriate
+  opacities. Indigo and violet are **retired** from the design — do not
+  reintroduce them.
+- Gold values are set via inline `style` props or CSS custom properties
+  (`--gold`, `--gold-light` in `globals.css`), not Tailwind color utilities,
+  since these are custom hex values outside the default Tailwind scale.
 
-### Tailwind-first styling
+### Tailwind-first styling + Framer Motion
 
 - Write all styles as Tailwind utility classes directly on JSX elements.
+- For custom hex values outside the Tailwind scale (gold palette), use inline
+  `style` props rather than arbitrary Tailwind values.
 - **Custom CSS is strictly limited to `src/app/globals.css`** and only for:
-  - `@keyframes` declarations (e.g. `fade-in-up`, `float`, `gradient-shift`).
-  - Named animation utility classes that consume those keyframes
-    (e.g. `.animate-fade-in-up`, `.animate-float`).
-  - Stagger delay helpers (`.delay-100` through `.delay-700`).
-  - The `.opacity-0-init` reset class.
+  - CSS custom properties (`--gold`, `--gold-light`, `--surface`).
+  - `@keyframes` declarations.
+  - Named animation utility classes that consume those keyframes.
+  - Stagger delay helpers and `.opacity-0-init`.
 - Do **not** add component-scoped CSS files, CSS Modules, or `styled-jsx`.
-- Do **not** install external animation libraries (Framer Motion, GSAP, etc.).
-  All motion must use pure Tailwind utilities or the keyframes already defined
-  in `globals.css`.
+- **`framer-motion` is the approved animation library** for the frontend.
+  Use it for entrance animations (`motion.*` variants), scroll reveals
+  (`whileInView`), layout transitions (`layout`, `layoutId`, `AnimatePresence`),
+  and spring-based hover/tap feedback (`whileHover`, `whileTap`).
+  Do not install any other animation library.
+- Keep all Framer Motion animations GPU-accelerated: prefer animating
+  `opacity`, `x`, `y`, `scale`, and `rotate`. Never animate `width`,
+  `height`, `top`, `left`, or `margin` as they trigger layout.
+
+### Three.js (3D WebGL scenes)
+
+- **`three` is the approved 3D library.** Use vanilla `three` only — do not
+  install wrapper libraries (`@react-three/fiber`, `@react-three/drei`, etc.).
+- Every Three.js component must be a `"use client"` component imported via
+  Next.js `dynamic(() => import(…), { ssr: false })` to prevent server-side
+  rendering of WebGL code.
+- **Performance constraints (non-negotiable):**
+  - Cap pixel ratio: `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`.
+  - Keep geometry low-poly (icosahedron detail ≤ 1, torus segments ≤ 32).
+  - Particle counts must stay ≤ 200.
+  - Use a single `requestAnimationFrame` loop per scene; never nest RAF calls.
+- **Mandatory cleanup on unmount** (memory leak prevention):
+  - Cancel the RAF loop with `cancelAnimationFrame`.
+  - Call `renderer.dispose()`.
+  - Dispose every geometry and material explicitly.
+  - Remove the canvas element from its parent.
+- **Mobile fallback:** If `window.innerWidth < 768` or if WebGL context
+  creation fails, return a CSS-only fallback (gold gradient `<div>`) — never
+  force WebGL on low-power devices.
 
 ### Component structure
 

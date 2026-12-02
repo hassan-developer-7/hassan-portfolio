@@ -1,4 +1,17 @@
-{"timestamp":"00:00:01.513","source":"Server","level":"LOG","message":"- Cache Components enabled"}
-{"timestamp":"00:00:01.514","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
-{"timestamp":"00:00:01.514","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:28.527","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:01.490","source":"Server","level":"LOG","message":"- Cache Components enabled"}
+{"timestamp":"00:00:01.490","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
+{"timestamp":"00:00:01.490","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:07.007","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:53:27.165","source":"Server","level":"LOG","message":"✓ Compiled in 526ms"}
+{"timestamp":"00:54:11.088","source":"Server","level":"LOG","message":"✓ Compiled in 1160ms"}
+{"timestamp":"00:55:07.480","source":"Server","level":"LOG","message":"✓ Compiled in 77ms"}
+{"timestamp":"01:09:40.030","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"01:09:40.165","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"01:09:40.166","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"01:09:40.188","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"01:21:13.140","source":"Server","level":"WARN","message":"Route / is rendering with server caches disabled. For this navigation, Component Metadata in React DevTools will not accurately reflect what is statically prerenderable and runtime prefetchable. See more info here: https://nextjs.org/docs/messages/cache-bypass-in-dev"}
+{"timestamp":"01:21:13.612","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:21:14.248","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"01:21:14.312","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"01:21:14.313","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"01:21:14.329","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}

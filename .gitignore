@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Monorepo ignores
+**/node_modules/
+**/.next/
+**/dist/
+**/.env

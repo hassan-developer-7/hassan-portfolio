@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background:  #0a0a0a;
+  --foreground:  #ededed;
+  --gold:        #C5A46D;
+  --gold-light:  #D8BD8A;
+  --surface:     #111113;
 }
 
 @theme inline {
@@ -18,16 +21,11 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Keyframes for custom animations */
+/* ── Keyframes ────────────────────────────────────────────────────────── */
+
 @keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0);    }
 }
 
 @keyframes fade-in {
@@ -40,6 +38,7 @@ body {
   50%       { transform: translateY(-12px); }
 }
 
+/* Gold gradient shift — used on headline accent spans */
 @keyframes gradient-shift {
   0%   { background-position: 0%   50%; }
   50%  { background-position: 100% 50%; }
@@ -51,7 +50,14 @@ body {
   50%       { opacity: 0; }
 }
 
-/* Utility classes consumed by components */
+/* Subtle gold shimmer for the code card cursor line */
+@keyframes gold-pulse {
+  0%, 100% { opacity: 0.6; box-shadow: 0 0 0px var(--gold);   }
+  50%       { opacity: 1;   box-shadow: 0 0 8px var(--gold);   }
+}
+
+/* ── Utility classes ──────────────────────────────────────────────────── */
+
 .animate-fade-in-up {
   animation: fade-in-up 0.7s ease forwards;
 }
@@ -64,6 +70,7 @@ body {
   animation: float 5s ease-in-out infinite;
 }
 
+/* Background-size must be set on the element using this class */
 .animate-gradient {
   background-size: 200% 200%;
   animation: gradient-shift 5s ease infinite;
@@ -73,7 +80,11 @@ body {
   animation: blink 1s step-end infinite;
 }
 
-/* Stagger helpers */
+.animate-gold-pulse {
+  animation: gold-pulse 2s ease-in-out infinite;
+}
+
+/* ── Stagger delay helpers ────────────────────────────────────────────── */
 .delay-100 { animation-delay: 100ms; }
 .delay-200 { animation-delay: 200ms; }
 .delay-300 { animation-delay: 300ms; }
@@ -82,7 +93,7 @@ body {
 .delay-600 { animation-delay: 600ms; }
 .delay-700 { animation-delay: 700ms; }
 
-/* Start invisible so staggered elements don't flash */
+/* Elements start invisible; JS/CSS animations reveal them */
 .opacity-0-init {
   opacity: 0;
 }

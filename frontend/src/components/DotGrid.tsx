@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Shared dot-grid canvas background.
- * Renders a static grid of small indigo dots that fills its nearest
+ * Renders a static grid of small gold dots that fills its nearest
  * `position: relative` ancestor. Used in both Hero and Projects sections.
  */
 export default function DotGrid() {
@@ -29,7 +29,8 @@ export default function DotGrid() {
         for (let r = 0; r <= rows; r++) {
           ctx.beginPath();
           ctx.arc(c * gap, r * gap, 1, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(99,102,241,0.18)"; // indigo-500 at low opacity
+          // #C5A46D (gold) at low opacity for a warm, luxury texture
+          ctx.fillStyle = "rgba(197,164,109,0.15)";
           ctx.fill();
         }
       }

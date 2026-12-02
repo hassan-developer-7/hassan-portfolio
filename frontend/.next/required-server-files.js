@@ -105,7 +105,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio",
+    "outputFileTracingRoot": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio/frontend",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": true,
     "cacheLife": {
@@ -345,12 +345,12 @@ self.__SERVER_FILES_MANIFEST={
           "as": "*.css"
         }
       },
-      "root": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio"
+      "root": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio/frontend"
     },
-    "repoRoot": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio",
+    "repoRoot": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio/frontend",
     "distDirRoot": ".next"
   },
-  "appDir": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio",
+  "appDir": "/home/hassan-developer/Desktop/My-portfolio/my-portfolio/frontend",
   "relativeAppDir": "",
   "files": [
     ".next/package.json",

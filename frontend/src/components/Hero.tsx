@@ -1,57 +1,135 @@
 "use client";
 
+import { useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type Variants,
+} from "framer-motion";
 import DotGrid from "@/components/DotGrid";
+
+/* ── Three.js scene — SSR disabled ───────────────────────────────────── */
+const Hero3DScene = dynamic(() => import("@/components/Hero3DScene"), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="hidden lg:block w-80 h-80 xl:w-96 xl:h-96 rounded-full"
+      style={{
+        background:
+          "radial-gradient(circle, rgba(197,164,109,0.08) 0%, transparent 70%)",
+      }}
+    />
+  ),
+});
 
 const STACK_BADGES = ["MERN", "Next.js", "NestJS", "TypeScript", "REST & GraphQL"];
 
-/* ── Orbiting code card decoration ────────────────────────────────────── */
-function CodeCard() {
-  return (
-    <div className="animate-float hidden lg:block">
-      <div className="relative w-72 xl:w-80 rounded-2xl border border-white/[0.08] bg-[#111118] p-5 shadow-2xl shadow-indigo-950/60">
-        {/* Traffic-light dots */}
-        <div className="mb-4 flex gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-500/70"   />
-          <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70"/>
-          <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
-        </div>
+/* ── Cubic bezier typed correctly for framer-motion ─────────────────── */
+const EASE_OUT: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
 
-        {/* Mock code */}
-        <pre className="font-mono text-xs leading-6 text-zinc-300 overflow-hidden">
-          <span className="text-indigo-400">const</span>
-          <span className="text-white"> developer </span>
+/* ── Framer Motion variants ───────────────────────────────────────────── */
+const containerVariants: Variants = {
+  hidden:  {},
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+};
+
+const itemVariants: Variants = {
+  hidden:  { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
+};
+
+/* ── Floating code badge (desktop overlay on 3D scene) ───────────────── */
+function CodeBadge() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: [0, -6, 0] }}
+      transition={{
+        opacity: { duration: 0.6, delay: 0.9 },
+        y:       { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.9 },
+      }}
+      className="hidden lg:block absolute -bottom-6 -left-6 z-10"
+    >
+      <div
+        className="rounded-xl p-4 shadow-2xl"
+        style={{
+          background: "#111113",
+          border: "1px solid rgba(197,164,109,0.18)",
+          boxShadow: "0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(197,164,109,0.08)",
+          minWidth: "200px",
+        }}
+      >
+        {/* Traffic-light dots */}
+        <div className="mb-3 flex gap-1">
+          <span className="h-2 w-2 rounded-full bg-red-500/70"    />
+          <span className="h-2 w-2 rounded-full bg-yellow-500/70" />
+          <span className="h-2 w-2 rounded-full bg-green-500/70"  />
+        </div>
+        <pre className="font-mono text-[10px] leading-5 text-zinc-300">
+          <span style={{ color: "#C5A46D" }}>const</span>
+          <span className="text-white"> dev </span>
           <span className="text-zinc-500">= {"{"}</span>{"\n"}
           {"  "}
-          <span className="text-sky-400">name</span>
+          <span style={{ color: "#D8BD8A" }}>name</span>
           <span className="text-zinc-500">: </span>
-          <span className="text-green-400">&quot;Hassan&quot;</span>
+          <span className="text-green-400">&quot;hassan&quot;</span>
           <span className="text-zinc-500">,</span>{"\n"}
           {"  "}
-          <span className="text-sky-400">stack</span>
-          <span className="text-zinc-500">: [</span>
-          <span className="text-green-400">&quot;MERN&quot;</span>
-          <span className="text-zinc-500">, </span>
-          <span className="text-green-400">&quot;Next.js&quot;</span>
-          <span className="text-zinc-500">],</span>{"\n"}
-          {"  "}
-          <span className="text-sky-400">status</span>
+          <span style={{ color: "#D8BD8A" }}>status</span>
           <span className="text-zinc-500">: </span>
-          <span className="text-green-400">&quot;open to work&quot;</span>
-          <span className="text-zinc-500">,</span>{"\n"}
-          {"  "}
-          <span className="text-sky-400">coffee</span>
-          <span className="text-zinc-500">: </span>
-          <span className="text-orange-400">Infinity</span>{"\n"}
+          <span className="text-green-400">&quot;open&quot;</span>{"\n"}
           <span className="text-zinc-500">{"}"}</span>
-          <span className="text-indigo-400">;</span>
+          <span style={{ color: "#C5A46D" }}>;</span>
         </pre>
-
-        {/* Blinking cursor */}
-        <span className="inline-block mt-1 h-3.5 w-0.5 animate-blink bg-indigo-400" />
+        <span
+          className="inline-block mt-0.5 h-3 w-0.5 animate-blink"
+          style={{ background: "#C5A46D" }}
+        />
       </div>
+    </motion.div>
+  );
+}
 
-      {/* Glow halo */}
-      <div className="absolute -inset-6 rounded-3xl bg-indigo-600/10 blur-2xl -z-10" />
+/* ── Mouse-following gold spotlight ──────────────────────────────────── */
+function GoldSpotlight() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+
+  const springConfig = { stiffness: 60, damping: 25, mass: 0.8 };
+  const x = useSpring(rawX, springConfig);
+  const y = useSpring(rawY, springConfig);
+
+  const translateX = useTransform(x, (v) => `${v - 300}px`);
+  const translateY = useTransform(y, (v) => `${v - 300}px`);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const handleMove = (e: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+      rawX.set(e.clientX - rect.left);
+      rawY.set(e.clientY - rect.top);
+    };
+    section.addEventListener("mousemove", handleMove);
+    return () => section.removeEventListener("mousemove", handleMove);
+  }, [rawX, rawY]);
+
+  return (
+    <div ref={sectionRef} className="absolute inset-0 pointer-events-none overflow-hidden">
+      <motion.div
+        className="absolute w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(197,164,109,0.07) 0%, rgba(197,164,109,0.03) 40%, transparent 70%)",
+          x: translateX,
+          y: translateY,
+        }}
+      />
     </div>
   );
 }
@@ -63,83 +141,108 @@ export default function Hero() {
       id="hero"
       className="relative flex min-h-screen items-center overflow-hidden bg-[#0a0a0a]"
     >
-      {/* Dot grid background */}
       <DotGrid />
+      <GoldSpotlight />
 
-      {/* Radial glow behind content */}
+      {/* Static ambient gold glow */}
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-700/10 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+        style={{ background: "rgba(197,164,109,0.05)" }}
         aria-hidden="true"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16 pt-32 lg:px-8 lg:pt-24">
         <div className="flex flex-col items-center gap-16 lg:flex-row lg:items-center lg:justify-between">
 
-          {/* ── Left: text ──────────────────────────────────── */}
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left lg:max-w-xl">
-
+          {/* ── Left: text ────────────────────────────────── */}
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col items-center text-center lg:items-start lg:text-left lg:max-w-xl"
+          >
             {/* Available badge */}
-            <div
-              className="opacity-0-init animate-fade-in delay-100 mb-6 inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-4 py-1.5 text-xs font-medium text-green-400"
+            <motion.div
+              variants={itemVariants}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium text-green-400"
+              style={{ borderColor: "rgba(74,222,128,0.2)", background: "rgba(74,222,128,0.08)" }}
             >
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
               </span>
               Available for new opportunities
-            </div>
+            </motion.div>
 
             {/* Headline */}
-            <h1
-              className="opacity-0-init animate-fade-in-up delay-200 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl xl:text-6xl"
+            <motion.h1
+              variants={itemVariants}
+              className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl xl:text-6xl"
             >
               Building{" "}
               <span
-                className="animate-gradient bg-gradient-to-r from-indigo-400 via-violet-400 to-sky-400 bg-clip-text text-transparent"
+                className="animate-gradient bg-clip-text text-transparent"
+                style={{
+                  backgroundImage: "linear-gradient(90deg, #C5A46D, #D8BD8A, #C5A46D)",
+                  backgroundSize: "200% auto",
+                }}
               >
                 Full-Stack
               </span>
               <br />
               Experiences That{" "}
-              <span className="text-indigo-400">Scale.</span>
-            </h1>
+              <span style={{ color: "#C5A46D" }}>Scale.</span>
+            </motion.h1>
 
             {/* Sub-headline */}
-            <p
-              className="opacity-0-init animate-fade-in-up delay-300 mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg"
+            <motion.p
+              variants={itemVariants}
+              className="mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg"
             >
               I&apos;m a full-stack developer crafting fast, accessible, and
               production-ready web apps with{" "}
               <span className="text-zinc-200">MERN</span>,{" "}
               <span className="text-zinc-200">Next.js</span>, and{" "}
               <span className="text-zinc-200">NestJS</span>.
-            </p>
+            </motion.p>
 
             {/* Stack badges */}
-            <div
-              className="opacity-0-init animate-fade-in-up delay-400 mt-6 flex flex-wrap justify-center gap-2 lg:justify-start"
+            <motion.div
+              variants={itemVariants}
+              className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start"
             >
               {STACK_BADGES.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-400"
+                  className="rounded-full px-3 py-1 text-xs font-medium text-zinc-400"
+                  style={{
+                    border: "1px solid rgba(197,164,109,0.15)",
+                    background: "rgba(197,164,109,0.04)",
+                  }}
                 >
                   {tech}
                 </span>
               ))}
-            </div>
+            </motion.div>
 
             {/* CTA buttons */}
-            <div
-              className="opacity-0-init animate-fade-in-up delay-500 mt-10 flex flex-wrap justify-center gap-4 lg:justify-start"
+            <motion.div
+              variants={itemVariants}
+              className="mt-10 flex flex-wrap justify-center gap-4 lg:justify-start"
             >
-              {/* Primary */}
-              <a
+              {/* Primary — gold fill */}
+              <motion.a
                 href="#projects"
-                className="group inline-flex items-center gap-2 rounded-full bg-indigo-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-900/50 transition-all duration-200 hover:bg-indigo-500 hover:-translate-y-0.5 hover:shadow-indigo-800/60 active:translate-y-0"
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                className="group inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-[#0a0a0a]"
+                style={{
+                  background: "linear-gradient(135deg, #C5A46D, #D8BD8A)",
+                  boxShadow: "0 4px 24px rgba(197,164,109,0.3)",
+                }}
               >
                 View Projects
-                {/* Arrow icon */}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
@@ -152,37 +255,67 @@ export default function Hero() {
                     clipRule="evenodd"
                   />
                 </svg>
-              </a>
+              </motion.a>
 
               {/* Ghost / secondary */}
-              <a
+              <motion.a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-7 py-3 text-sm font-semibold text-zinc-200 backdrop-blur-sm transition-all duration-200 hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-white hover:-translate-y-0.5 active:translate-y-0"
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-zinc-200 backdrop-blur-sm"
+                style={{
+                  border: "1px solid rgba(197,164,109,0.2)",
+                  background: "rgba(197,164,109,0.04)",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(197,164,109,0.45)";
+                  (e.currentTarget as HTMLElement).style.background   = "rgba(197,164,109,0.08)";
+                  (e.currentTarget as HTMLElement).style.color        = "#D8BD8A";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(197,164,109,0.2)";
+                  (e.currentTarget as HTMLElement).style.background   = "rgba(197,164,109,0.04)";
+                  (e.currentTarget as HTMLElement).style.color        = "";
+                }}
               >
                 Contact Me
-              </a>
-            </div>
-          </div>
+              </motion.a>
+            </motion.div>
+          </motion.div>
 
-          {/* ── Right: code card ────────────────────────────── */}
-          <div
-            className="opacity-0-init animate-fade-in delay-600 relative flex items-center justify-center"
+          {/* ── Right: 3D scene + floating code badge ─────── */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.4, ease: EASE_OUT }}
+            className="relative flex items-center justify-center"
           >
-            <CodeCard />
-          </div>
+            <Hero3DScene />
+            <CodeBadge />
+          </motion.div>
         </div>
 
-        {/* ── Scroll indicator ───────────────────────────────── */}
-        <div
-          className="opacity-0-init animate-fade-in delay-700 absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5"
+        {/* ── Scroll indicator ────────────────────────────── */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5"
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-600">
             Scroll
           </span>
-          <div className="flex h-8 w-5 items-start justify-center rounded-full border border-zinc-700 p-1">
-            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-500" />
+          <div
+            className="flex h-8 w-5 items-start justify-center rounded-full border p-1"
+            style={{ borderColor: "rgba(197,164,109,0.25)" }}
+          >
+            <span
+              className="h-1.5 w-1.5 animate-bounce rounded-full"
+              style={{ background: "#C5A46D" }}
+            />
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
