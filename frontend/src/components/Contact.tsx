@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ChangeEvent } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { submitContact } from "@/lib/api";
 
 /* ── Shared ease ─────────────────────────────────────────────────────── */
 const EASE_OUT: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
@@ -102,6 +103,7 @@ export default function Contact() {
   const [errors,    setErrors]    = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [sending,   setSending]   = useState(false);
+  const [apiError,  setApiError]  = useState<string | null>(null);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -112,6 +114,7 @@ export default function Contact() {
     if (errors[name as keyof FormErrors]) {
       setErrors((er) => ({ ...er, [name]: undefined }));
     }
+    if (apiError) setApiError(null);
   };
 
   const handleBlur = (
@@ -132,17 +135,26 @@ export default function Contact() {
       return;
     }
     setSending(true);
-    /*
-     * TODO (NestJS wiring): replace the timeout below with:
-     *   await fetch(`${process.env.NEXT_PUBLIC_API_URL}/contact`, {
-     *     method: "POST",
-     *     headers: { "Content-Type": "application/json" },
-     *     body: JSON.stringify(values),
-     *   });
-     */
-    await new Promise((r) => setTimeout(r, 900));
-    setSending(false);
-    setSubmitted(true);
+    setApiError(null);
+    try {
+      await submitContact({
+        name:    values.name,
+        email:   values.email,
+        subject: values.budget
+          ? `Project inquiry — ${values.budget}`
+          : "Project inquiry",
+        body:    values.message,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setApiError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -373,6 +385,14 @@ export default function Contact() {
                       )}
                     </div>
 
+                    {/* API error */}
+                    {apiError && (
+                      <p className="rounded-lg px-4 py-3 text-sm text-red-400"
+                        style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                        {apiError}
+                      </p>
+                    )}
+
                     {/* Submit */}
                     <motion.button
                       type="submit"
@@ -437,6 +457,7 @@ export default function Contact() {
                         setSubmitted(false);
                         setValues({ name: "", email: "", message: "", budget: "" });
                         setErrors({});
+                        setApiError(null);
                       }}
                       className="text-xs font-medium transition-colors duration-200"
                       style={{ color: "#C5A46D" }}

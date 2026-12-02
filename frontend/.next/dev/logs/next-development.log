@@ -38,3 +38,14 @@
 {"timestamp":"02:47:56.246","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
 {"timestamp":"02:47:56.247","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
 {"timestamp":"02:47:56.247","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"12:24:24.292","source":"Server","level":"LOG","message":"  Reload env: .env.local"}
+{"timestamp":"12:25:04.469","source":"Server","level":"LOG","message":"✓ Compiled in 204ms"}
+{"timestamp":"12:25:14.902","source":"Server","level":"WARN","message":"⚠ Fast Refresh had to perform a full reload due to a runtime error."}
+{"timestamp":"12:25:14.923","source":"Server","level":"LOG","message":"✓ Compiled in 173ms"}
+{"timestamp":"12:25:15.830","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"12:25:22.769","source":"Server","level":"LOG","message":"✓ Compiled in 54ms"}
+{"timestamp":"12:25:36.462","source":"Server","level":"LOG","message":"✓ Compiled in 46ms"}
+{"timestamp":"12:25:43.581","source":"Server","level":"LOG","message":"✓ Compiled in 32ms"}
+{"timestamp":"12:25:53.294","source":"Server","level":"LOG","message":"✓ Compiled in 66ms"}
+{"timestamp":"12:26:05.784","source":"Server","level":"LOG","message":"✓ Compiled in 35ms"}
+{"timestamp":"12:26:12.418","source":"Server","level":"LOG","message":"✓ Compiled in 29ms"}

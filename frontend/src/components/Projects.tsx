@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   motion,
   AnimatePresence,
@@ -8,7 +8,8 @@ import {
   type Variants,
 } from "framer-motion";
 import DotGrid from "@/components/DotGrid";
-import { projects } from "@/data/projects";
+import { projects as staticProjects } from "@/data/projects";
+import { fetchProjects } from "@/lib/api";
 import type { Project, ProjectCategory } from "@/data/projects";
 
 /* ── Types ────────────────────────────────────────────────────────────── */
@@ -306,6 +307,14 @@ function ProjectCard({ project }: { project: Project }) {
 /* ── Projects section ─────────────────────────────────────────────────── */
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
+  const [projects, setProjects] = useState<Project[]>(staticProjects);
+
+  useEffect(() => {
+    fetchProjects().then(setProjects).catch(() => {
+      /* fetchProjects never rejects — it returns the static fallback.
+         This catch is a final safety net only. */
+    });
+  }, []);
 
   const filtered =
     activeFilter === "All"
