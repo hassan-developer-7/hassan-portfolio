@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 
 const NAV_LINKS = [
-  { label: "About",    href: "#about"    },
   { label: "Projects", href: "#projects" },
+  { label: "About",    href: "#about"    },
+  { label: "Skills",   href: "#skills"   },
   { label: "Contact",  href: "#contact"  },
 ];
 

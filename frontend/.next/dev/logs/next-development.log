@@ -15,3 +15,16 @@
 {"timestamp":"01:21:14.312","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
 {"timestamp":"01:21:14.313","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
 {"timestamp":"01:21:14.329","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"01:48:48.767","source":"Server","level":"LOG","message":"✓ Compiled in 39ms"}
+{"timestamp":"01:49:33.174","source":"Server","level":"LOG","message":"✓ Compiled in 48ms"}
+{"timestamp":"02:08:05.239","source":"Server","level":"LOG","message":"✓ Compiled in 67ms"}
+{"timestamp":"02:08:32.071","source":"Server","level":"LOG","message":"✓ Compiled in 42ms"}
+{"timestamp":"02:09:07.217","source":"Server","level":"LOG","message":"✓ Compiled in 42ms"}
+{"timestamp":"02:10:03.372","source":"Server","level":"LOG","message":"✓ Compiled in 42ms"}
+{"timestamp":"02:17:36.680","source":"Server","level":"LOG","message":"✓ Compiled in 24ms"}
+{"timestamp":"02:17:49.884","source":"Server","level":"LOG","message":"✓ Compiled in 290ms"}
+{"timestamp":"02:22:45.398","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"02:22:45.944","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"02:22:45.945","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"02:22:45.946","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"02:22:45.946","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}

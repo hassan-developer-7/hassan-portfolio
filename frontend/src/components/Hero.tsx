@@ -179,7 +179,7 @@ export default function Hero() {
               variants={itemVariants}
               className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl xl:text-6xl"
             >
-              Building{" "}
+              I build scalable{" "}
               <span
                 className="animate-gradient bg-clip-text text-transparent"
                 style={{
@@ -187,11 +187,11 @@ export default function Hero() {
                   backgroundSize: "200% auto",
                 }}
               >
-                Full-Stack
+                full-stack
               </span>
               <br />
-              Experiences That{" "}
-              <span style={{ color: "#C5A46D" }}>Scale.</span>
+              web products —{" "}
+              <span style={{ color: "#C5A46D" }}>end to end.</span>
             </motion.h1>
 
             {/* Sub-headline */}
@@ -199,11 +199,12 @@ export default function Hero() {
               variants={itemVariants}
               className="mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg"
             >
-              I&apos;m a full-stack developer crafting fast, accessible, and
-              production-ready web apps with{" "}
-              <span className="text-zinc-200">MERN</span>,{" "}
-              <span className="text-zinc-200">Next.js</span>, and{" "}
-              <span className="text-zinc-200">NestJS</span>.
+              From database schema to deployed UI — I own the full delivery
+              cycle using{" "}
+              <span className="text-zinc-200">Next.js</span>,{" "}
+              <span className="text-zinc-200">NestJS</span>, and{" "}
+              <span className="text-zinc-200">PostgreSQL</span> so your product
+              ships fast and scales further.
             </motion.p>
 
             {/* Stack badges */}
@@ -257,13 +258,14 @@ export default function Hero() {
                 </svg>
               </motion.a>
 
-              {/* Ghost / secondary */}
+              {/* Download Résumé — ghost */}
               <motion.a
-                href="#contact"
+                href="/resume.pdf"
+                download
                 whileHover={{ scale: 1.04, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-zinc-200 backdrop-blur-sm"
+                className="group inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-zinc-200 backdrop-blur-sm"
                 style={{
                   border: "1px solid rgba(197,164,109,0.2)",
                   background: "rgba(197,164,109,0.04)",
@@ -279,7 +281,13 @@ export default function Hero() {
                   (e.currentTarget as HTMLElement).style.color        = "";
                 }}
               >
-                Contact Me
+                {/* Download icon */}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5">
+                  <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+                  <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                </svg>
+                Download Résumé
               </motion.a>
             </motion.div>
           </motion.div>
