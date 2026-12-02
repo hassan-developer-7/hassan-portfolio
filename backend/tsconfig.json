@@ -19,6 +19,6 @@
     "noFallthroughCasesInSwitch": true,
     "strict":           true
   },
-  "include": ["src/**/*", "prisma/seed.ts"],
+  "include": ["src/**/*", "api/**/*", "prisma/seed.ts"],
   "exclude": ["node_modules", "dist"]
 }

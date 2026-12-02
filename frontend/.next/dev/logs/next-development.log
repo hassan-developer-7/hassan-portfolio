@@ -49,3 +49,12 @@
 {"timestamp":"12:25:53.294","source":"Server","level":"LOG","message":"✓ Compiled in 66ms"}
 {"timestamp":"12:26:05.784","source":"Server","level":"LOG","message":"✓ Compiled in 35ms"}
 {"timestamp":"12:26:12.418","source":"Server","level":"LOG","message":"✓ Compiled in 29ms"}
+{"timestamp":"12:27:52.103","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"12:27:52.103","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"12:27:52.104","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"12:27:52.104","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"12:27:55.710","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"12:27:56.103","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"12:27:56.103","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
+{"timestamp":"12:27:56.104","source":"Browser","level":"WARN","message":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"timestamp":"12:27:56.105","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.\\u001b[39m\" \"\\u001b[2m(src/components/Hero3DScene.tsx:156:19)\\u001b[22m\""}
