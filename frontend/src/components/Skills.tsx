@@ -30,19 +30,19 @@ interface SkillRow {
 const SKILL_ROWS: SkillRow[] = [
   {
     category: "Frontend",
-    skills:   ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js", "Framer Motion"],
+    skills:   ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "Framer Motion", "Three.js", "Redux Toolkit"],
   },
   {
     category: "Backend",
-    skills:   ["NestJS", "Express.js", "Node.js", "REST APIs", "JWT Auth", "WebSockets"],
+    skills:   ["NestJS", "Node.js", "Express.js", "REST APIs", "JWT Auth", "Prisma ORM"],
   },
   {
-    category: "Data",
-    skills:   ["PostgreSQL", "Prisma ORM", "MongoDB", "SQLite", "Redis"],
+    category: "Databases",
+    skills:   ["PostgreSQL", "MongoDB", "SQLite", "Neon"],
   },
   {
-    category: "Tools & AI",
-    skills:   ["Git", "Linux", "Docker", "OpenCode", "Kiro", "AI Agent Workflows"],
+    category: "Engineering",
+    skills:   ["Git", "GitHub", "Linux", "Vite", "VS Code", "Cloudflare Pages"],
   },
 ];
 

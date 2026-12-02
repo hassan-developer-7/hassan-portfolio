@@ -15,7 +15,7 @@ interface ApiProject {
   description: string;
   category:    ApiCategory;
   stack:       string[];
-  liveUrl:     string;
+  liveUrl:     string | null;
   githubUrl:   string;
   featured:    boolean;
   order:       number;
@@ -35,7 +35,7 @@ function toProject(raw: ApiProject): Project {
     description: raw.description,
     category:    mapCategory(raw.category),
     stack:       raw.stack,
-    liveUrl:     raw.liveUrl,
+    liveUrl:     raw.liveUrl || null,
     githubUrl:   raw.githubUrl,
   };
 }

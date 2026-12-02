@@ -258,22 +258,24 @@ function ProjectCard({ project }: { project: Project }) {
 
       {/* Links */}
       <div className="mt-auto flex items-center gap-3">
-        <motion.a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          whileHover={{ scale: 1.05, y: -1 }}
-          whileTap={{ scale: 0.96 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-[#0a0a0a]"
-          style={{
-            background: "linear-gradient(135deg, #C5A46D, #D8BD8A)",
-            boxShadow: "0 2px 12px rgba(197,164,109,0.25)",
-          }}
-        >
-          <ExternalLinkIcon />
-          Live Demo
-        </motion.a>
+        {project.liveUrl && (
+          <motion.a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.05, y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 400, damping: 20 }}
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-[#0a0a0a]"
+            style={{
+              background: "linear-gradient(135deg, #C5A46D, #D8BD8A)",
+              boxShadow: "0 2px 12px rgba(197,164,109,0.25)",
+            }}
+          >
+            <ExternalLinkIcon />
+            Live Demo
+          </motion.a>
+        )}
 
         <motion.a
           href={project.githubUrl}

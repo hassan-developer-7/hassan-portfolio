@@ -31,8 +31,9 @@ export class CreateProjectDto {
   @ArrayMinSize(1)
   stack!: string[];
 
-  @IsUrl()
-  liveUrl!: string;
+  @IsUrl({}, { each: false })
+  @IsOptional()
+  liveUrl?: string;
 
   @IsUrl()
   githubUrl!: string;

@@ -25,7 +25,7 @@ const Hero3DScene = dynamic(() => import("@/components/Hero3DScene"), {
   ),
 });
 
-const STACK_BADGES = ["MERN", "Next.js", "NestJS", "TypeScript", "REST & GraphQL"];
+const STACK_BADGES = ["Next.js", "NestJS", "TypeScript", "PostgreSQL", "Three.js"];
 
 /* ── Cubic bezier typed correctly for framer-motion ─────────────────── */
 const EASE_OUT: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
@@ -171,7 +171,7 @@ export default function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
               </span>
-              Available for new opportunities
+              Available for remote work worldwide
             </motion.div>
 
             {/* Headline */}

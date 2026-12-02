@@ -6,69 +6,69 @@ export interface Project {
   description: string;
   category:    ProjectCategory;
   stack:       string[];
-  liveUrl:     string;
+  liveUrl:     string | null;
   githubUrl:   string;
 }
 
 export const projects: Project[] = [
   {
     id: 1,
-    title: "DevBoard",
+    title: "Wathiq — Volunteering & NGO Platform",
     description:
-      "A project management dashboard for developer teams. Real-time task tracking, kanban boards, and sprint analytics built for speed.",
-    category: "Full-Stack",
-    stack: ["Next.js", "TypeScript", "NestJS", "MongoDB", "Tailwind CSS"],
-    liveUrl:   "https://devboard.demo",
-    githubUrl: "https://github.com/hassan/devboard",
+      "Full-stack volunteering and NGO management platform featuring authentication, event discovery & management, notifications, volunteering CV generation, and admin analytics.",
+    category:  "Full-Stack",
+    stack:     ["Next.js", "React", "TypeScript", "Tailwind CSS", "REST API"],
+    liveUrl:   "https://205.234.170.167.sslip.io/events",
+    githubUrl: "https://github.com/hassan-developer-7/Wathiq",
   },
   {
     id: 2,
-    title: "ShopNest",
+    title: "Hassan Developer — Luxury Full-Stack Portfolio",
     description:
-      "A fully-featured e-commerce REST API with JWT auth, role-based access control, Stripe payments, and product search.",
-    category: "Backend",
-    stack: ["NestJS", "TypeScript", "PostgreSQL", "Stripe", "Docker"],
-    liveUrl:   "https://shopnest.demo/api",
-    githubUrl: "https://github.com/hassan/shopnest-api",
+      "High-craft dark-and-gold portfolio architecture with interactive 3D hero visuals, NestJS REST API, JWT-protected admin routes, and PostgreSQL persistence on Neon.",
+    category:  "Full-Stack",
+    stack:     ["Next.js", "Three.js", "Framer Motion", "NestJS", "Prisma", "PostgreSQL"],
+    liveUrl:   "https://hassan-portfolio-ayv.pages.dev/",
+    githubUrl: "https://github.com/hassan-developer-7/hassan-portfolio",
   },
   {
     id: 3,
-    title: "Portfoliofy",
+    title: "Mystery Room — Interactive Full-Stack Game",
     description:
-      "A drag-and-drop portfolio builder for creatives. Generates a deployable Next.js site from a visual editor with live preview.",
-    category: "Full-Stack",
-    stack: ["React", "Next.js", "MongoDB", "Tailwind CSS", "Vercel"],
-    liveUrl:   "https://portfoliofy.demo",
-    githubUrl: "https://github.com/hassan/portfoliofy",
+      "Interactive mystery web game with server-owned progression, clue & hint state management, keyboard accessibility, and full Arabic RTL support.",
+    category:  "Full-Stack",
+    stack:     ["React", "TypeScript", "Redux Toolkit", "Node.js", "Express"],
+    liveUrl:   "https://hamidalhaj.github.io/mystery-room-b4f/",
+    githubUrl: "https://github.com/hassan-developer-7/mystery-room-b4f",
   },
   {
     id: 4,
-    title: "ChartPulse",
+    title: "Football Pitch Booking Platform",
     description:
-      "An interactive data visualisation SPA that fetches live market data and renders animated charts with filtering and export.",
-    category: "Frontend",
-    stack: ["React", "TypeScript", "Chart.js", "TanStack Query", "Tailwind CSS"],
-    liveUrl:   "https://chartpulse.demo",
-    githubUrl: "https://github.com/hassan/chartpulse",
+      "Collaborative sports facility booking application featuring real-time pitch availability views, modular shared UI components, and streamlined reservation flows.",
+    category:  "Frontend",
+    stack:     ["React", "TypeScript", "Context API", "Tailwind CSS"],
+    liveUrl:   null,
+    githubUrl: "https://github.com/hassan-developer-7/Football-Pitch-Booking",
   },
   {
     id: 5,
-    title: "AuthForge",
+    title: "B4F Hub — Community & Opportunities Platform",
     description:
-      "A plug-and-play authentication microservice supporting OAuth 2.0, magic links, TOTP 2FA, and session management.",
-    category: "Backend",
-    stack: ["NestJS", "Redis", "PostgreSQL", "Passport.js", "Docker"],
-    liveUrl:   "https://authforge.demo/docs",
-    githubUrl: "https://github.com/hassan/authforge",
+      "Full-stack community hub connecting a modular React/TypeScript client with an Express REST API for posts, saved opportunities, and client-side state persistence.",
+    category:  "Full-Stack",
+    stack:     ["React", "TypeScript", "Redux Toolkit", "Node.js", "Express"],
+    liveUrl:   null,
+    githubUrl: "https://github.com/hassan-developer-7/b4f-cohort8-salamiyah-react-node-bootcamp-2026",
   },
   {
     id: 6,
-    title: "NoteFlow",
+    title: "Next.js & NestJS Full-Stack Architecture",
     description:
-      "A minimal Markdown note-taking app with offline support, tag-based organisation, and cloud sync via a lightweight REST API.",
-    category: "Frontend",
-    stack: ["React", "TypeScript", "IndexedDB", "Tailwind CSS", "Vite"],
-    liveUrl:   "https://noteflow.demo",
-    githubUrl: "https://github.com/hassan/noteflow",
+      "Production-oriented full-stack monorepo combining Next.js App Router with modular NestJS backend services, DTO validation, and database integration.",
+    category:  "Full-Stack",
+    stack:     ["Next.js", "NestJS", "TypeScript", "PostgreSQL", "MongoDB"],
+    liveUrl:   null,
+    githubUrl: "https://github.com/hassan-developer-7/b4f-cohort8-salamiyah-next-nest-bootcamp-2026",
   },
 ];

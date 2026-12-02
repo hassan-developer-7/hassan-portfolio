@@ -30,12 +30,17 @@ export class ProjectsService {
   }
 
   async create(dto: CreateProjectDto): Promise<ProjectResponseDto> {
-    return this.prisma.project.create({ data: dto });
+    return this.prisma.project.create({
+      data: { ...dto, liveUrl: dto.liveUrl ?? '' },
+    });
   }
 
   async update(id: number, dto: UpdateProjectDto): Promise<ProjectResponseDto> {
     await this.findOne(id);
-    return this.prisma.project.update({ where: { id }, data: dto });
+    return this.prisma.project.update({
+      where: { id },
+      data:  dto.liveUrl === undefined ? dto : { ...dto, liveUrl: dto.liveUrl ?? '' },
+    });
   }
 
   async remove(id: number): Promise<ProjectResponseDto> {

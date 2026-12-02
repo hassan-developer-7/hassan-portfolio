@@ -24,10 +24,10 @@ interface StatCard {
 }
 
 const STATS: StatCard[] = [
-  { value: "3+",          label: "Years building",         sub: "production software"         },
-  { value: "10+",         label: "Products shipped",       sub: "across web & API"            },
-  { value: "Full-Stack",  label: "Ownership",              sub: "DB → deployed UI"            },
-  { value: "End-to-End",  label: "Delivery",               sub: "architecture to launch"      },
+  { value: "6+",          label: "Shipped Full-Stack Apps", sub: "across web & API"       },
+  { value: "B.Sc. 2026",  label: "Computer Engineering",    sub: "Alwataniah University"  },
+  { value: "Full-Stack",  label: "Ownership",               sub: "DB → deployed UI"       },
+  { value: "End-to-End",  label: "Architecture",            sub: "schema to production"   },
 ];
 
 function StatCard({ value, label, sub }: StatCard) {
@@ -103,13 +103,10 @@ export default function About() {
               variants={fadeUp}
               className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl"
             >
-              End-to-end software,{" "}
-              <span
-                style={{ color: "#C5A46D" }}
-              >
-                from architecture
-              </span>{" "}
-              to launch.
+              Full-Stack Product Builder —{" "}
+              <span style={{ color: "#C5A46D" }}>
+                available worldwide.
+              </span>
             </motion.h2>
 
             {/* Body paragraphs */}
@@ -117,12 +114,12 @@ export default function About() {
               variants={fadeUp}
               className="mt-6 text-base leading-relaxed text-zinc-400"
             >
-              I&apos;m Hassan — a full-stack software engineer who designs,
-              builds, and ships complete web products. I work across the entire
-              stack: relational data modelling in{" "}
+              I&apos;m Hassan Samir Alloush — a Computer Engineer (graduating
+              2026) and full-stack developer based in Syria, open to remote
+              work worldwide. I design, build, and ship complete web products
+              across the entire stack: relational data modelling in{" "}
               <span className="text-zinc-200">PostgreSQL</span> with{" "}
-              <span className="text-zinc-200">Prisma</span>, REST and GraphQL
-              APIs in{" "}
+              <span className="text-zinc-200">Prisma</span>, REST APIs in{" "}
               <span className="text-zinc-200">NestJS</span>, and fast,
               accessible UIs in{" "}
               <span className="text-zinc-200">Next.js</span> with{" "}
@@ -133,10 +130,15 @@ export default function About() {
               variants={fadeUp}
               className="mt-4 text-base leading-relaxed text-zinc-400"
             >
-              My background in MERN means I&apos;m comfortable in every
-              corner of a modern JavaScript stack. Whether a client needs a
-              greenfield product, a scalable API layer, or a UI overhaul,
-              I take ownership of the problem and deliver without hand-holding.
+              In 2026 I completed an intensive full-stack bootcamp at{" "}
+              <span className="text-zinc-200">Bytes4Future</span>, shipping
+              production-ready React, Next.js, and NestJS applications in a
+              team environment. I also bring structured programme coordination
+              experience from{" "}
+              <span className="text-zinc-200">STEP Organization</span> (2022 –
+              present), where I manage data, reporting, and cross-team
+              workflows. I take ownership of problems and deliver without
+              hand-holding.
             </motion.p>
 
             {/* Inline tech list */}

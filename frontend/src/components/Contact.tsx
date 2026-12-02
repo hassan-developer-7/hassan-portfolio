@@ -215,7 +215,7 @@ export default function Contact() {
             {/* Direct email */}
             <motion.a
               variants={fadeUp}
-              href="mailto:hello@hassandeveloper.com"
+              href="mailto:hassanaloush999@gmail.com"
               className="mt-8 group inline-flex items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-medium text-zinc-300 transition-colors duration-200 hover:text-[#D8BD8A]"
               style={{
                 border: "1px solid rgba(197,164,109,0.15)",
@@ -231,7 +231,7 @@ export default function Contact() {
               }}
             >
               <span style={{ color: "#C5A46D" }}><MailIcon /></span>
-              hello@hassandeveloper.com
+              hassanaloush999@gmail.com
             </motion.a>
 
             {/* Social links */}
@@ -240,18 +240,18 @@ export default function Contact() {
               className="mt-5 flex items-center gap-4"
             >
               <a
-                href="https://github.com/hassan-developer"
+                href="https://github.com/hassan-developer-7"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
                 className="flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors duration-200 hover:text-[#D8BD8A]"
               >
                 <GitHubIcon />
-                hassan-developer
+                hassan-developer-7
               </a>
               <span className="h-4 w-px" style={{ background: "rgba(255,255,255,0.1)" }} />
               <a
-                href="https://instagram.com/hassan.developer"
+                href="https://www.instagram.com/hassan.developer"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
