@@ -17,6 +17,7 @@ interface ApiProject {
   stack:       string[];
   liveUrl:     string | null;
   githubUrl:   string;
+  image?:      string | null;
   featured:    boolean;
   order:       number;
   createdAt:   string;
@@ -37,6 +38,7 @@ function toProject(raw: ApiProject): Project {
     stack:       raw.stack,
     liveUrl:     raw.liveUrl || null,
     githubUrl:   raw.githubUrl,
+    image:       raw.image,
   };
 }
 
@@ -61,49 +63,4 @@ export async function fetchProjects(): Promise<Project[]> {
     // API unreachable or errored — return static fallback
     return staticProjects;
   }
-}
-
-/* ── submitContact ────────────────────────────────────────────────────── */
-
-export interface ContactPayload {
-  name:    string;
-  email:   string;
-  subject: string;
-  body:    string;
-}
-
-export interface ContactResponse {
-  id:        number;
-  createdAt: string;
-}
-
-/**
- * Posts a contact form submission to `POST /contact`.
- * Throws a descriptive `Error` on HTTP errors so the caller can display it.
- */
-export async function submitContact(
-  payload: ContactPayload,
-): Promise<ContactResponse> {
-  const res = await fetch(`${BASE_URL}/contact`, {
-    method:  "POST",
-    headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    let message = `Request failed (${res.status})`;
-    try {
-      const body = await res.json() as { message?: string | string[] };
-      if (body.message) {
-        message = Array.isArray(body.message)
-          ? body.message.join(" ")
-          : body.message;
-      }
-    } catch {
-      /* ignore JSON parse failure — keep the status-code message */
-    }
-    throw new Error(message);
-  }
-
-  return res.json() as Promise<ContactResponse>;
 }
