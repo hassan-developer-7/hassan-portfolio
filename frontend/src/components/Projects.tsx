@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import {
   motion,
   AnimatePresence,
@@ -44,136 +45,6 @@ const CATEGORY_STYLES: Record<ProjectCategory, { text: string; border: string; b
   "Full-Stack": { text: "var(--gold-light)", border: "rgba(226,207,160,0.25)", bg: "rgba(226,207,160,0.06)" },
 };
 
-/* ── SVG animated preview header ─────────────────────────────────────── */
-
-/*
- * Each category gets a distinct line-art pattern:
- *   Frontend   → grid lines (UI layout mockup)
- *   Backend    → stacked horizontal server-rack lines
- *   Full-Stack → layered diagonal mesh
- *
- * The SVG uses only <defs>, <linearGradient>, <line>, and <rect> —
- * no external resources. Animation is driven by CSS keyframes already
- * defined in globals.css (animate-gradient shimmer via backgroundSize trick).
- */
-function SVGPreviewHeader({ category }: { category: ProjectCategory }) {
-  const goldA  = "rgba(197,164,109,0.55)";
-  const goldB  = "rgba(216,189,138,0.25)";
-  const goldC  = "rgba(197,164,109,0.12)";
-  const gradId = `grad-${category.replace(/[^a-z]/gi, "")}`;
-
-  return (
-    <div
-      className="relative mb-5 overflow-hidden rounded-xl"
-      style={{
-        height: 72,
-        background: "linear-gradient(135deg, rgba(197,164,109,0.06) 0%, rgba(197,164,109,0.02) 100%)",
-        border: "1px solid rgba(197,164,109,0.1)",
-      }}
-    >
-      {/* Animated shimmer overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(105deg, transparent 40%, rgba(216,189,138,0.07) 50%, transparent 60%)",
-          backgroundSize: "200% 100%",
-          animation: "gradient-shift 3s ease infinite",
-        }}
-      />
-
-      <svg
-        viewBox="0 0 320 72"
-        xmlns="http://www.w3.org/2000/svg"
-        className="absolute inset-0 w-full h-full"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%"   stopColor="var(--gold)" stopOpacity="0" />
-            <stop offset="30%"  stopColor="var(--gold)" stopOpacity="0.7" />
-            <stop offset="70%"  stopColor="var(--gold-light)" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {category === "Frontend" && (
-          /* Grid mockup — 3 columns × 2 rows of boxes */
-          <>
-            {/* Horizontal rules */}
-            {[18, 36, 54].map((y) => (
-              <line key={y} x1="12" y1={y} x2="308" y2={y} stroke={goldB} strokeWidth="0.75" />
-            ))}
-            {/* Vertical rules */}
-            {[80, 160, 240].map((x) => (
-              <line key={x} x1={x} y1="8" x2={x} y2="64" stroke={goldC} strokeWidth="0.75" />
-            ))}
-            {/* Accent bar across top */}
-            <rect x="12" y="8" width="296" height="1.5" fill={`url(#${gradId})`} rx="1" />
-            {/* Fake nav dots */}
-            {[24, 36, 48].map((x) => (
-              <circle key={x} cx={x} cy="14" r="2.5" fill={goldA} />
-            ))}
-            {/* Fake content blocks */}
-            <rect x="12"  y="24" width="88"  height="8" rx="2" fill={goldC} />
-            <rect x="116" y="24" width="88"  height="8" rx="2" fill={goldC} />
-            <rect x="220" y="24" width="88"  height="8" rx="2" fill={goldC} />
-            <rect x="12"  y="42" width="140" height="6" rx="2" fill="rgba(197,164,109,0.08)" />
-            <rect x="168" y="42" width="140" height="6" rx="2" fill="rgba(197,164,109,0.08)" />
-          </>
-        )}
-
-        {category === "Backend" && (
-          /* Server rack — stacked horizontal bars with status dots */
-          <>
-            {[14, 28, 42, 56].map((y, i) => (
-              <g key={y}>
-                <rect x="12" y={y} width="296" height="10" rx="2"
-                  fill={i % 2 === 0 ? "rgba(197,164,109,0.08)" : "rgba(197,164,109,0.04)"}
-                  stroke={goldC} strokeWidth="0.5" />
-                {/* Status LED */}
-                <circle cx="24" cy={y + 5} r="2" fill={i === 0 ? "#4ade80" : goldA} />
-                {/* Bar fill */}
-                <rect x="34" y={y + 3} width={80 + i * 30} height="4" rx="2"
-                  fill={`url(#${gradId})`} />
-              </g>
-            ))}
-          </>
-        )}
-
-        {category === "Full-Stack" && (
-          /* Layered diagonal mesh */
-          <>
-            {/* Diagonal lines — forward slash */}
-            {[-40, 0, 40, 80, 120, 160, 200, 240, 280].map((x) => (
-              <line key={`f${x}`}
-                x1={x} y1="0" x2={x + 72} y2="72"
-                stroke={goldC} strokeWidth="0.75" />
-            ))}
-            {/* Diagonal lines — back slash */}
-            {[-40, 0, 40, 80, 120, 160, 200, 240, 280].map((x) => (
-              <line key={`b${x}`}
-                x1={x + 72} y1="0" x2={x} y2="72"
-                stroke="rgba(197,164,109,0.06)" strokeWidth="0.75" />
-            ))}
-            {/* Horizontal accent lines */}
-            {[20, 36, 52].map((y) => (
-              <line key={y} x1="12" y1={y} x2="308" y2={y}
-                stroke={goldB} strokeWidth="0.5" />
-            ))}
-            {/* Centre glow rect */}
-            <rect x="100" y="20" width="120" height="32" rx="4"
-              fill="rgba(197,164,109,0.06)" stroke={goldA} strokeWidth="0.75" />
-            <rect x="100" y="20" width="120" height="2"
-              fill={`url(#${gradId})`} rx="1" />
-          </>
-        )}
-      </svg>
-    </div>
-  );
-}
-
 /* ── Card animation variants ─────────────────────────────────────────── */
 const cardVariants: Variants = {
   hidden:  { opacity: 0, y: 20 },
@@ -216,27 +87,33 @@ function ProjectCard({ project }: { project: Project }) {
         boxShadow: "0 4px 20px var(--panel-shadow)",
       }}
     >
-      {/* ── Animated SVG preview header ───────────────── */}
-      <SVGPreviewHeader category={project.category} />
+      {project.image && (
+        <div className="relative mb-4 aspect-video overflow-hidden rounded-xl border border-line">
+          <Image
+            src={project.image}
+            alt=""
+            fill
+            unoptimized
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+      )}
 
-      {/* Category badge + dot */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className={project.image
+        ? "mb-2"
+        : "mb-4 rounded-xl border border-line border-s-2 border-s-accent bg-linear-to-br from-accent/15 to-surface px-4 py-3.5"
+      }>
         <span
           className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
           style={{ color: catStyle.text, borderColor: catStyle.border, background: catStyle.bg }}
         >
           {project.category}
         </span>
-        <span
-          className="h-1.5 w-1.5 rounded-full"
-          style={{ background: "rgba(197,164,109,0.35)" }}
-        />
+        <h3 className="mt-2 text-base font-semibold text-foreground">
+          {project.title}
+        </h3>
       </div>
-
-      {/* Title */}
-      <h3 className="mb-2 text-base font-semibold text-foreground">
-        {project.title}
-      </h3>
 
       {/* Description */}
       <p className="mb-5 flex-1 text-sm leading-relaxed text-subtle">

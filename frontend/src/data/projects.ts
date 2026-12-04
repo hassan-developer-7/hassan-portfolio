@@ -8,6 +8,7 @@ export interface Project {
   stack:       string[];
   liveUrl:     string | null;
   githubUrl:   string;
+  image?:      string | null;
 }
 
 export const projects: Project[] = [

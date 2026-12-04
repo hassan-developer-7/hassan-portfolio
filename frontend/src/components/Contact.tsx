@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent, type ChangeEvent } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
-import { submitContact } from "@/lib/api";
 
 /* ── Shared ease ─────────────────────────────────────────────────────── */
 const EASE_OUT: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
@@ -129,6 +128,8 @@ export default function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+
     const fieldErrors = validate(values);
     if (Object.keys(fieldErrors).length > 0) {
       setErrors(fieldErrors);
@@ -137,21 +138,34 @@ export default function Contact() {
     setSending(true);
     setApiError(null);
     try {
-      await submitContact({
-        name:    values.name,
-        email:   values.email,
-        subject: values.budget
-          ? `Project inquiry — ${values.budget}`
-          : "Project inquiry",
-        body:    values.message,
+      const budget = BUDGET_OPTIONS.find((option) => option.value === values.budget);
+      const message = values.message.trim();
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "dd63039b-6286-4e94-be24-d47c42366506",
+          name: values.name.trim(),
+          email: values.email.trim(),
+          message: budget ? `${message}\n\nProject budget: ${budget.label}` : message,
+          subject: "New Portfolio Message",
+        }),
       });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.success !== true) {
+        setApiError(
+          typeof result?.message === "string" && result.message.trim()
+            ? result.message
+            : "Your message could not be sent. Please try again.",
+        );
+        return;
+      }
       setSubmitted(true);
-    } catch (err) {
-      setApiError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again.",
-      );
+    } catch {
+      setApiError("Could not reach the contact service. Please try again.");
     } finally {
       setSending(false);
     }
@@ -387,7 +401,7 @@ export default function Contact() {
 
                     {/* API error */}
                     {apiError && (
-                      <p className="rounded-lg px-4 py-3 text-sm text-red-700 dark:text-red-400"
+                      <p role="alert" className="rounded-lg px-4 py-3 text-sm text-red-700 dark:text-red-400"
                         style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
                         {apiError}
                       </p>
@@ -427,6 +441,7 @@ export default function Contact() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: EASE_OUT }}
+                    role="status"
                     className="flex flex-col items-center gap-5 py-10 text-center"
                   >
                     {/* Gold checkmark circle */}

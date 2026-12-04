@@ -122,13 +122,19 @@ export default function Hero3DScene() {
 
     const pointer = { x: 0, y: 0 };
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
+      if (!event.isPrimary) return;
       const bounds = mount.getBoundingClientRect();
-      pointer.x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      pointer.y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      pointer.x = THREE.MathUtils.clamp((event.clientX - bounds.left) / bounds.width - 0.5, -0.5, 0.5);
+      pointer.y = THREE.MathUtils.clamp((event.clientY - bounds.top) / bounds.height - 0.5, -0.5, 0.5);
     };
     const resetPointer = () => { pointer.x = pointer.y = 0; };
+    const onTouchEnd = (event: PointerEvent) => {
+      if (event.isPrimary && event.pointerType === "touch") resetPointer();
+    };
+    mount.addEventListener("pointerdown", onPointerMove);
     mount.addEventListener("pointermove", onPointerMove);
+    mount.addEventListener("pointerup", onTouchEnd);
+    mount.addEventListener("pointercancel", onTouchEnd);
     mount.addEventListener("pointerleave", resetPointer);
 
     let frame = 0;
@@ -177,7 +183,10 @@ export default function Hero3DScene() {
       resizeObserver.disconnect();
       themeObserver.disconnect();
       window.removeEventListener("resize", size);
+      mount.removeEventListener("pointerdown", onPointerMove);
       mount.removeEventListener("pointermove", onPointerMove);
+      mount.removeEventListener("pointerup", onTouchEnd);
+      mount.removeEventListener("pointercancel", onTouchEnd);
       mount.removeEventListener("pointerleave", resetPointer);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       compactCore.dispose();
@@ -195,7 +204,7 @@ export default function Hero3DScene() {
 
   return (
     <div className="absolute inset-0" aria-hidden="true">
-      <div ref={mountRef} className="absolute inset-0" />
+      <div ref={mountRef} className="absolute inset-0" style={{ touchAction: "pan-y" }} />
       {webglFailed && <GoldOrbFallback />}
     </div>
   );
