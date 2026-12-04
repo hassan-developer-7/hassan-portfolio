@@ -39,9 +39,9 @@ function GitHubIcon() {
 
 /* ── Category badge colours — gold toned ─────────────────────────────── */
 const CATEGORY_STYLES: Record<ProjectCategory, { text: string; border: string; bg: string }> = {
-  "Frontend":   { text: "#D8BD8A", border: "rgba(216,189,138,0.25)", bg: "rgba(216,189,138,0.08)" },
-  "Backend":    { text: "#C5A46D", border: "rgba(197,164,109,0.25)", bg: "rgba(197,164,109,0.08)" },
-  "Full-Stack": { text: "#e2cfa0", border: "rgba(226,207,160,0.25)", bg: "rgba(226,207,160,0.06)" },
+  "Frontend":   { text: "var(--gold-light)", border: "rgba(216,189,138,0.25)", bg: "rgba(216,189,138,0.08)" },
+  "Backend":    { text: "var(--gold)", border: "rgba(197,164,109,0.25)", bg: "rgba(197,164,109,0.08)" },
+  "Full-Stack": { text: "var(--gold-light)", border: "rgba(226,207,160,0.25)", bg: "rgba(226,207,160,0.06)" },
 };
 
 /* ── SVG animated preview header ─────────────────────────────────────── */
@@ -91,10 +91,10 @@ function SVGPreviewHeader({ category }: { category: ProjectCategory }) {
       >
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%"   stopColor="#C5A46D" stopOpacity="0" />
-            <stop offset="30%"  stopColor="#C5A46D" stopOpacity="0.7" />
-            <stop offset="70%"  stopColor="#D8BD8A" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#C5A46D" stopOpacity="0" />
+            <stop offset="0%"   stopColor="var(--gold)" stopOpacity="0" />
+            <stop offset="30%"  stopColor="var(--gold)" stopOpacity="0.7" />
+            <stop offset="70%"  stopColor="var(--gold-light)" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -211,9 +211,9 @@ function ProjectCard({ project }: { project: Project }) {
       }}
       className="relative flex flex-col rounded-2xl p-6"
       style={{
-        background: "#111113",
-        border: "1px solid rgba(255,255,255,0.06)",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
+        background: "var(--surface)",
+        border: "1px solid var(--line)",
+        boxShadow: "0 4px 20px var(--panel-shadow)",
       }}
     >
       {/* ── Animated SVG preview header ───────────────── */}
@@ -234,12 +234,12 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
 
       {/* Title */}
-      <h3 className="mb-2 text-base font-semibold text-white">
+      <h3 className="mb-2 text-base font-semibold text-foreground">
         {project.title}
       </h3>
 
       {/* Description */}
-      <p className="mb-5 flex-1 text-sm leading-relaxed text-zinc-500">
+      <p className="mb-5 flex-1 text-sm leading-relaxed text-subtle">
         {project.description}
       </p>
 
@@ -248,8 +248,8 @@ function ProjectCard({ project }: { project: Project }) {
         {project.stack.map((tech) => (
           <span
             key={tech}
-            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium text-zinc-500"
-            style={{ border: "1px solid rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.025)" }}
+            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium text-subtle"
+            style={{ border: "1px solid var(--line)", background: "var(--wash)" }}
           >
             {tech}
           </span>
@@ -257,7 +257,7 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
 
       {/* Links */}
-      <div className="mt-auto flex items-center gap-3">
+      <div className="mt-auto flex flex-wrap items-center gap-3">
         {project.liveUrl && (
           <motion.a
             href={project.liveUrl}
@@ -266,7 +266,7 @@ function ProjectCard({ project }: { project: Project }) {
             whileHover={{ scale: 1.05, y: -1 }}
             whileTap={{ scale: 0.96 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-[#0a0a0a]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-[#0a0a0a]"
             style={{
               background: "linear-gradient(135deg, #C5A46D, #D8BD8A)",
               boxShadow: "0 2px 12px rgba(197,164,109,0.25)",
@@ -284,18 +284,18 @@ function ProjectCard({ project }: { project: Project }) {
           whileHover={{ scale: 1.05, y: -1 }}
           whileTap={{ scale: 0.96 }}
           transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-zinc-400 transition-colors duration-200 hover:text-[#D8BD8A]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-muted transition-colors duration-200 hover:text-accent-hover"
           style={{
-            border: "1px solid rgba(255,255,255,0.09)",
-            background: "rgba(255,255,255,0.03)",
+            border: "1px solid var(--line)",
+            background: "var(--wash)",
           }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLElement).style.borderColor = "rgba(197,164,109,0.35)";
             (e.currentTarget as HTMLElement).style.background   = "rgba(197,164,109,0.07)";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.09)";
-            (e.currentTarget as HTMLElement).style.background   = "rgba(255,255,255,0.03)";
+            (e.currentTarget as HTMLElement).style.borderColor = "var(--line)";
+            (e.currentTarget as HTMLElement).style.background   = "var(--wash)";
           }}
         >
           <GitHubIcon />
@@ -326,7 +326,7 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative overflow-hidden bg-[#0a0a0a] py-24 sm:py-32"
+      className="relative overflow-hidden bg-background py-16 sm:py-24 lg:py-32"
     >
       <DotGrid />
 
@@ -354,18 +354,18 @@ export default function Projects() {
         >
           <span
             className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium"
-            style={{ color: "#C5A46D", borderColor: "rgba(197,164,109,0.2)", background: "rgba(197,164,109,0.07)" }}
+            style={{ color: "var(--gold)", borderColor: "rgba(197,164,109,0.2)", background: "rgba(197,164,109,0.07)" }}
           >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "#C5A46D" }} />
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--gold)" }} />
             Live Projects
           </span>
 
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl xl:text-5xl">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl xl:text-5xl">
             Things I&apos;ve{" "}
             <span
               className="animate-gradient bg-clip-text text-transparent"
               style={{
-                backgroundImage: "linear-gradient(90deg, #C5A46D, #D8BD8A, #C5A46D)",
+                backgroundImage: "linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold))",
                 backgroundSize: "200% auto",
               }}
             >
@@ -373,7 +373,7 @@ export default function Projects() {
             </span>
           </h2>
 
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-500">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-subtle">
             A selection of real-world projects spanning front-end interfaces,
             back-end services, and full-stack applications.
           </p>
@@ -390,7 +390,7 @@ export default function Projects() {
           <LayoutGroup>
             <div
               className="inline-flex gap-1 rounded-full p-1"
-              style={{ border: "1px solid rgba(255,255,255,0.07)", background: "rgba(255,255,255,0.025)" }}
+              style={{ border: "1px solid var(--line)", background: "var(--wash)" }}
             >
               {FILTERS.map((filter) => {
                 const isActive = filter === activeFilter;
@@ -398,7 +398,7 @@ export default function Projects() {
                   <button
                     key={filter}
                     onClick={() => setActiveFilter(filter)}
-                    className="relative rounded-full px-5 py-2 text-sm font-medium outline-none"
+                    className="relative min-h-11 rounded-full px-2.5 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-accent sm:px-5 sm:text-sm"
                   >
                     {/* Sliding gold background pill */}
                     {isActive && (
@@ -411,7 +411,7 @@ export default function Projects() {
                     )}
                     <span
                       className="relative z-10 transition-colors duration-200"
-                      style={{ color: isActive ? "#0a0a0a" : "#a1a1aa" }}
+                      style={{ color: isActive ? "#0a0a0a" : "var(--text-muted)" }}
                     >
                       {filter}
                     </span>
@@ -438,7 +438,7 @@ export default function Projects() {
         </motion.div>
 
         {filtered.length === 0 && (
-          <p className="mt-12 text-center text-sm text-zinc-600">
+          <p className="mt-12 text-center text-sm text-subtle">
             No projects in this category yet.
           </p>
         )}

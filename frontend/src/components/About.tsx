@@ -36,23 +36,23 @@ function StatCard({ value, label, sub }: StatCard) {
       variants={fadeUp}
       className="relative rounded-xl p-5 overflow-hidden"
       style={{
-        background: "#111113",
-        border: "1px solid rgba(255,255,255,0.06)",
+        background: "var(--surface)",
+        border: "1px solid var(--line)",
       }}
     >
       {/* Gold top-edge accent */}
       <div
         className="absolute inset-x-0 top-0 h-px"
-        style={{ background: "linear-gradient(90deg, transparent, #C5A46D, transparent)" }}
+        style={{ background: "linear-gradient(90deg, transparent, var(--gold), transparent)" }}
       />
       <p
         className="text-2xl font-bold tracking-tight"
-        style={{ color: "#C5A46D" }}
+        style={{ color: "var(--gold)" }}
       >
         {value}
       </p>
-      <p className="mt-1 text-sm font-semibold text-white">{label}</p>
-      <p className="mt-0.5 text-xs text-zinc-500">{sub}</p>
+      <p className="mt-1 text-sm font-semibold text-foreground">{label}</p>
+      <p className="mt-0.5 text-xs text-subtle">{sub}</p>
     </motion.div>
   );
 }
@@ -62,7 +62,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-[#0a0a0a] py-24 sm:py-32"
+      className="relative overflow-hidden bg-background py-16 sm:py-24 lg:py-32"
     >
       {/* Subtle left-side ambient glow */}
       <div
@@ -86,14 +86,14 @@ export default function About() {
               variants={fadeUp}
               className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium"
               style={{
-                color: "#C5A46D",
+                color: "var(--gold)",
                 borderColor: "rgba(197,164,109,0.2)",
                 background: "rgba(197,164,109,0.07)",
               }}
             >
               <span
                 className="h-1.5 w-1.5 rounded-full"
-                style={{ background: "#C5A46D" }}
+                style={{ background: "var(--gold)" }}
               />
               About
             </motion.span>
@@ -101,10 +101,10 @@ export default function About() {
             {/* Headline */}
             <motion.h2
               variants={fadeUp}
-              className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl"
+              className="text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl"
             >
               Full-Stack Product Builder —{" "}
-              <span style={{ color: "#C5A46D" }}>
+              <span style={{ color: "var(--gold)" }}>
                 available worldwide.
               </span>
             </motion.h2>
@@ -112,30 +112,30 @@ export default function About() {
             {/* Body paragraphs */}
             <motion.p
               variants={fadeUp}
-              className="mt-6 text-base leading-relaxed text-zinc-400"
+              className="mt-6 text-base leading-relaxed text-muted"
             >
               I&apos;m Hassan Samir Alloush — a Computer Engineer (graduating
               2026) and full-stack developer based in Syria, open to remote
               work worldwide. I design, build, and ship complete web products
               across the entire stack: relational data modelling in{" "}
-              <span className="text-zinc-200">PostgreSQL</span> with{" "}
-              <span className="text-zinc-200">Prisma</span>, REST APIs in{" "}
-              <span className="text-zinc-200">NestJS</span>, and fast,
+              <span className="text-secondary">PostgreSQL</span> with{" "}
+              <span className="text-secondary">Prisma</span>, REST APIs in{" "}
+              <span className="text-secondary">NestJS</span>, and fast,
               accessible UIs in{" "}
-              <span className="text-zinc-200">Next.js</span> with{" "}
-              <span className="text-zinc-200">TypeScript</span>.
+              <span className="text-secondary">Next.js</span> with{" "}
+              <span className="text-secondary">TypeScript</span>.
             </motion.p>
 
             <motion.p
               variants={fadeUp}
-              className="mt-4 text-base leading-relaxed text-zinc-400"
+              className="mt-4 text-base leading-relaxed text-muted"
             >
               In 2026 I completed an intensive full-stack bootcamp at{" "}
-              <span className="text-zinc-200">Bytes4Future</span>, shipping
+              <span className="text-secondary">Bytes4Future</span>, shipping
               production-ready React, Next.js, and NestJS applications in a
               team environment. I also bring structured programme coordination
               experience from{" "}
-              <span className="text-zinc-200">STEP Organization</span> (2022 –
+              <span className="text-secondary">STEP Organization</span> (2022 –
               present), where I manage data, reporting, and cross-team
               workflows. I take ownership of problems and deliver without
               hand-holding.
@@ -152,7 +152,7 @@ export default function About() {
               ].map((t) => (
                 <span
                   key={t}
-                  className="rounded-full px-3 py-1 text-xs font-medium text-zinc-400"
+                  className="rounded-full px-3 py-1 text-xs font-medium text-muted"
                   style={{
                     border: "1px solid rgba(197,164,109,0.15)",
                     background: "rgba(197,164,109,0.04)",

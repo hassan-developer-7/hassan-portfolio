@@ -1,21 +1,32 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "./fonts/geist.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
+
+const initializeTheme = `
+  try {
+    document.documentElement.classList.toggle(
+      "dark", localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}) !== "light"
+    );
+  } catch {}
+`;
 
 export const metadata: Metadata = {
-  title: "Hassan | Full-Stack Developer",
+  title: "Hassan Samir Alloush | Full-Stack Developer",
   description:
-    "Personal portfolio of Hassan — Full-Stack Developer specialising in MERN, Next.js, and NestJS.",
+    "Portfolio of Hassan Samir Alloush, a full-stack developer specialising in MERN, Next.js, and NestJS.",
 };
 
 export default function RootLayout({
@@ -26,10 +37,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      style={{ scrollBehavior: "smooth" }}
+      suppressHydrationWarning
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full overflow-x-hidden scroll-smooth antialiased motion-reduce:scroll-auto`}
     >
-      <body className="min-h-full flex flex-col bg-[#0a0a0a] text-zinc-100">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: initializeTheme }} />
+      </head>
+      <body className="flex min-h-full flex-col overflow-x-hidden bg-background text-foreground">
         {children}
       </body>
     </html>

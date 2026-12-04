@@ -53,13 +53,13 @@ function SkillChip({ label }: { label: string }) {
       whileHover={{
         scale: 1.05,
         borderColor: "rgba(197,164,109,0.45)",
-        color: "#D8BD8A",
+        color: "var(--gold-light)",
         transition: { duration: 0.15 },
       }}
-      className="inline-block cursor-default rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-400"
+      className="inline-block cursor-default rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted"
       style={{
-        border: "1px solid rgba(255,255,255,0.07)",
-        background: "rgba(255,255,255,0.03)",
+        border: "1px solid var(--line)",
+        background: "var(--wash)",
       }}
     >
       {label}
@@ -73,7 +73,7 @@ function CategoryLabel({ label }: { label: string }) {
     <span
       className="shrink-0 w-28 rounded-lg px-3 py-1.5 text-xs font-semibold tracking-wide text-center"
       style={{
-        color: "#C5A46D",
+        color: "var(--gold)",
         border: "1px solid rgba(197,164,109,0.2)",
         background: "rgba(197,164,109,0.06)",
       }}
@@ -88,7 +88,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden bg-[#0a0a0a] py-24 sm:py-32"
+      className="relative overflow-hidden bg-background py-16 sm:py-24 lg:py-32"
     >
       {/* Ambient glow — centred */}
       <div
@@ -110,24 +110,24 @@ export default function Skills() {
           <span
             className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium"
             style={{
-              color: "#C5A46D",
+              color: "var(--gold)",
               borderColor: "rgba(197,164,109,0.2)",
               background: "rgba(197,164,109,0.07)",
             }}
           >
             <span
               className="h-1.5 w-1.5 rounded-full"
-              style={{ background: "#C5A46D" }}
+              style={{ background: "var(--gold)" }}
             />
             Skills
           </span>
 
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             The{" "}
             <span
               className="animate-gradient bg-clip-text text-transparent"
               style={{
-                backgroundImage: "linear-gradient(90deg, #C5A46D, #D8BD8A, #C5A46D)",
+                backgroundImage: "linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold))",
                 backgroundSize: "200% auto",
               }}
             >
@@ -136,7 +136,7 @@ export default function Skills() {
             , no gaps.
           </h2>
 
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-zinc-500">
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-subtle">
             Tools and technologies I use to take products from zero to
             production.
           </p>

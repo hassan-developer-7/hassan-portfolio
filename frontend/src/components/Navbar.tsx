@@ -1,5 +1,6 @@
 "use client";
 
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 
@@ -51,6 +52,35 @@ const linkItemVariants: Variants = {
     transition: { duration: 0.4, ease: "easeOut" } },
 };
 
+function ThemeToggle() {
+  function toggleTheme() {
+    const dark = document.documentElement.classList.toggle("dark");
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
+    } catch {
+      // The toggle still works for this page when storage is unavailable.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4 dark:hidden" aria-hidden="true">
+        <path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7Z" />
+      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="hidden h-4 w-4 dark:block" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      </svg>
+      <span className="dark:hidden">Dark mode</span>
+      <span className="hidden dark:inline">Light mode</span>
+    </button>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -75,29 +105,29 @@ export default function Navbar() {
       className={[
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         scrolled
-          ? "bg-[#0a0a0a]/85 backdrop-blur-md border-b border-white/[0.05]"
+          ? "bg-background/85 backdrop-blur-md border-b border-line"
           : "bg-transparent",
       ].join(" ")}
     >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 lg:px-8">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
 
         {/* ── Logo / brand ───────────────────────────────── */}
         <a
           href="#"
-          className="group flex items-center gap-1 text-base font-semibold tracking-tight text-white"
+          className="group flex items-center gap-1 text-base font-semibold tracking-tight text-foreground"
         >
           <span
             className="font-mono text-lg transition-colors duration-200"
-            style={{ color: "#C5A46D" }}
+            style={{ color: "var(--gold)" }}
           >
             &lt;
           </span>
-          <span className="transition-colors duration-200 group-hover:text-[#D8BD8A]">
-            hassan developer
+          <span className="transition-colors duration-200 group-hover:text-accent-hover">
+            Hassan Samir Alloush
           </span>
           <span
             className="font-mono text-lg transition-colors duration-200"
-            style={{ color: "#C5A46D" }}
+            style={{ color: "var(--gold)" }}
           >
             /&gt;
           </span>
@@ -108,18 +138,18 @@ export default function Navbar() {
           variants={linkContainerVariants}
           initial="hidden"
           animate="visible"
-          className="hidden md:flex items-center gap-6"
+          className="hidden md:flex items-center gap-4 lg:gap-6"
         >
           {NAV_LINKS.map(({ label, href }) => (
             <motion.li key={label} variants={linkItemVariants}>
               <a
                 href={href}
-                className="relative text-sm font-medium text-zinc-400 transition-colors duration-200 hover:text-[#D8BD8A] group"
+                className="relative text-sm font-medium text-muted transition-colors duration-200 hover:text-accent-hover group"
               >
                 {label}
                 <span
                   className="absolute -bottom-0.5 left-0 h-px w-0 transition-all duration-300 group-hover:w-full"
-                  style={{ background: "#C5A46D" }}
+                  style={{ background: "var(--gold)" }}
                 />
               </a>
             </motion.li>
@@ -128,14 +158,14 @@ export default function Navbar() {
           {/* Social icons */}
           <motion.li
             variants={linkItemVariants}
-            className="flex items-center gap-3 pl-2 border-l border-white/[0.08]"
+            className="hidden items-center gap-3 border-l border-line pl-2 lg:flex"
           >
             <a
               href="https://github.com/hassan-developer-7"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="text-zinc-500 transition-colors duration-200 hover:text-[#D8BD8A]"
+              className="text-subtle transition-colors duration-200 hover:text-accent-hover"
             >
               <GitHubIcon className="h-4 w-4" />
             </a>
@@ -144,7 +174,7 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="text-zinc-500 transition-colors duration-200 hover:text-[#D8BD8A]"
+              className="text-subtle transition-colors duration-200 hover:text-accent-hover"
             >
               <LinkedInIcon className="h-4 w-4" />
             </a>
@@ -153,11 +183,13 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="text-zinc-500 transition-colors duration-200 hover:text-[#D8BD8A]"
+              className="text-subtle transition-colors duration-200 hover:text-accent-hover"
             >
               <InstagramIcon className="h-4 w-4" />
             </a>
           </motion.li>
+
+          <motion.li variants={linkItemVariants}><ThemeToggle /></motion.li>
 
           {/* Hire Me CTA */}
           <motion.li variants={linkItemVariants}>
@@ -179,10 +211,12 @@ export default function Navbar() {
 
         {/* ── Hamburger ──────────────────────────────────── */}
         <button
+          type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
-          className="relative md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-[#D8BD8A]"
+          aria-controls={menuOpen ? "mobile-navigation" : undefined}
+          className="relative md:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-wash hover:text-accent-hover"
         >
           <div className="flex flex-col gap-1.5">
             <span className={["block h-px w-5 bg-current transition-all duration-300 origin-center", menuOpen ? "translate-y-[7px] rotate-45"  : ""].join(" ")} />
@@ -197,6 +231,7 @@ export default function Navbar() {
         {menuOpen && (
           <motion.div
             key="mobile-drawer"
+            id="mobile-navigation"
             initial={{ opacity: 0, scaleY: 0.95 }}
             animate={{ opacity: 1, scaleY: 1 }}
             exit={{    opacity: 0, scaleY: 0.95 }}
@@ -204,27 +239,29 @@ export default function Navbar() {
             style={{ transformOrigin: "top" }}
             className="md:hidden overflow-hidden"
           >
-            <ul className="flex flex-col gap-1 border-t border-white/[0.06] bg-[#0d0d0d] px-6 py-4">
+            <ul className="flex flex-col gap-1 border-t border-line bg-drawer px-6 py-4">
               {NAV_LINKS.map(({ label, href }) => (
                 <li key={label}>
                   <a
                     href={href}
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-[#D8BD8A]"
+                    className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-wash hover:text-accent-hover"
                   >
                     {label}
                   </a>
                 </li>
               ))}
 
+              <li className="px-3 py-1"><ThemeToggle /></li>
+
               {/* Social icons row */}
-              <li className="flex items-center gap-4 px-3 py-2.5">
+              <li className="flex items-center gap-2 px-1">
                 <a
                   href="https://github.com/hassan-developer-7"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="text-zinc-500 hover:text-[#D8BD8A] transition-colors"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-subtle transition-colors hover:text-accent-hover"
                   onClick={() => setMenuOpen(false)}
                 >
                   <GitHubIcon className="h-4 w-4" />
@@ -234,7 +271,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="text-zinc-500 hover:text-[#D8BD8A] transition-colors"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-subtle transition-colors hover:text-accent-hover"
                   onClick={() => setMenuOpen(false)}
                 >
                   <LinkedInIcon className="h-4 w-4" />
@@ -244,7 +281,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="text-zinc-500 hover:text-[#D8BD8A] transition-colors"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-subtle transition-colors hover:text-accent-hover"
                   onClick={() => setMenuOpen(false)}
                 >
                   <InstagramIcon className="h-4 w-4" />
@@ -255,7 +292,7 @@ export default function Navbar() {
                 <a
                   href="#contact"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-full px-4 py-2.5 text-center text-sm font-semibold text-[#0a0a0a]"
+                  className="flex min-h-11 items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-[#0a0a0a]"
                   style={{ background: "linear-gradient(135deg, #C5A46D, #D8BD8A)" }}
                 >
                   Hire Me

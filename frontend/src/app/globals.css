@@ -1,16 +1,55 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background:  #0a0a0a;
-  --foreground:  #ededed;
-  --gold:        #C5A46D;
-  --gold-light:  #D8BD8A;
-  --surface:     #111113;
+  color-scheme: light;
+  --background: #f7f2e9;
+  --foreground: #29221b;
+  --text-secondary: #42372d;
+  --text-muted: #645548;
+  --text-subtle: #6f5c4c;
+  --gold: #795121;
+  --gold-light: #91612c;
+  --surface: #fffaf2;
+  --drawer: #fffaf2;
+  --line: rgb(99 65 34 / 17%);
+  --wash: rgb(99 65 34 / 5%);
+  --panel-shadow: rgb(87 57 29 / 12%);
+  --field-shadow: rgb(87 57 29 / 8%);
+  --scene-gold: #91612c;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #fff;
+  --text-secondary: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --text-subtle: #85858e;
+  --gold: #c5a46d;
+  --gold-light: #d8bd8a;
+  --surface: #111113;
+  --drawer: #0d0d0d;
+  --line: rgb(255 255 255 / 8%);
+  --wash: rgb(255 255 255 / 5%);
+  --panel-shadow: rgb(0 0 0 / 40%);
+  --field-shadow: rgb(0 0 0 / 30%);
+  --scene-gold: #c5a46d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-surface: var(--surface);
+  --color-drawer: var(--drawer);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-accent: var(--gold);
+  --color-accent-hover: var(--gold-light);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
