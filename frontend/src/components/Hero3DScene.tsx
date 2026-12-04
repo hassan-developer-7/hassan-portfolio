@@ -3,210 +3,200 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-/* ── Constants ────────────────────────────────────────────────────────── */
-const GOLD       = 0xc5a46d;
-const GOLD_DIM   = 0x8a6e3f;
 const PARTICLE_COUNT = 120;
-const MOBILE_BREAKPOINT = 768;
+const MOBILE_PARTICLE_COUNT = 48;
 
-/* ── CSS-only fallback for mobile / no-WebGL ─────────────────────────── */
 function GoldOrbFallback() {
   return (
-    <div
-      className="hidden lg:flex items-center justify-center w-80 h-80 xl:w-96 xl:h-96 rounded-full"
-      style={{
-        background:
-          "radial-gradient(circle at 38% 38%, rgba(216,189,138,0.18) 0%, rgba(197,164,109,0.10) 40%, transparent 70%)",
-        border: "1px solid rgba(197,164,109,0.15)",
-        boxShadow: "0 0 80px rgba(197,164,109,0.08)",
-      }}
-      aria-hidden="true"
-    />
+    <div className="absolute inset-5 grid place-items-center rounded-full bg-[radial-gradient(circle,var(--wash),transparent_70%)] text-accent">
+      <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" className="w-full max-w-48 opacity-80 motion-safe:animate-float">
+        <circle cx="80" cy="80" r="73" strokeDasharray="1 9" opacity=".5" />
+        <path d="M80 24 131 53v54l-51 29-51-29V53l51-29Zm0 0 32 56-32 56-32-56 32-56ZM29 53h102M29 107h102M29 53l51 83 51-83M29 107l51-83 51 83" />
+      </svg>
+    </div>
   );
 }
 
-/* ── Three.js scene ───────────────────────────────────────────────────── */
 export default function Hero3DScene() {
-  const mountRef  = useRef<HTMLDivElement>(null);
-  const rafRef    = useRef<number>(0);
-  const mouseRef  = useRef({ x: 0, y: 0 });
-  const targetRef = useRef({ x: 0, y: 0 });
-  const [isMobile, setIsMobile] = useState(false);
+  const mountRef = useRef<HTMLDivElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
-  /* Detect mobile on mount ─────────────────────────────────────────── */
   useEffect(() => {
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-  }, []);
-
-  /* Three.js setup + teardown ──────────────────────────────────────── */
-  useEffect(() => {
-    if (isMobile) return;
-
     const mount = mountRef.current;
     if (!mount) return;
 
-    const W = mount.clientWidth  || 400;
-    const H = mount.clientHeight || 400;
-
-    /* ── Renderer ─────────────────────────────────────────────────── */
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
+        alpha: true,
         antialias: true,
-        alpha:     true,
-        powerPreference: "high-performance",
+        powerPreference: "low-power",
       });
     } catch {
-      setWebglFailed(true);
-      return;
+      const fallbackFrame = requestAnimationFrame(() => setWebglFailed(true));
+      return () => cancelAnimationFrame(fallbackFrame);
     }
 
-    renderer.setSize(W, H);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-    mount.appendChild(renderer.domElement);
+    const canvas = renderer.domElement;
+    canvas.className = "absolute inset-0 block h-full w-full";
+    mount.appendChild(canvas);
 
-    /* ── Scene & camera ───────────────────────────────────────────── */
-    const scene  = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(55, W / H, 0.1, 100);
-    camera.position.z = 4;
-
-    /* ── Lighting ─────────────────────────────────────────────────── */
-    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambient);
-
-    const point = new THREE.PointLight(GOLD, 1.8, 20);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
+    camera.position.z = 4.5;
+    const point = new THREE.PointLight(0xffffff, 1.8, 20);
     point.position.set(3, 3, 3);
     scene.add(point);
 
-    /* ── Root group (mouse tilt applied here) ─────────────────────── */
     const group = new THREE.Group();
+    const core = new THREE.Group();
     scene.add(group);
+    group.add(core);
 
-    /* ── Core icosahedron wireframe ───────────────────────────────── */
-    const icoGeo  = new THREE.IcosahedronGeometry(1.1, 1);
-    const wireGeo = new THREE.WireframeGeometry(icoGeo);
-    const wireMat = new THREE.LineBasicMaterial({
-      color:       GOLD,
+    const compactCore = new THREE.IcosahedronGeometry(1.15, 0);
+    const detailedCore = new THREE.IcosahedronGeometry(1.15, 1);
+    const compactWire = new THREE.WireframeGeometry(compactCore);
+    const detailedWire = new THREE.WireframeGeometry(detailedCore);
+    const wireMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.8 });
+    const solidMaterial = new THREE.MeshStandardMaterial({
       transparent: true,
-      opacity:     0.75,
+      opacity: 0.1,
+      roughness: 0.4,
+      metalness: 0.7,
     });
-    const wireframe = new THREE.LineSegments(wireGeo, wireMat);
-    group.add(wireframe);
+    const wire = new THREE.LineSegments(compactWire, wireMaterial);
+    const solid = new THREE.Mesh(compactCore, solidMaterial);
+    core.add(solid, wire);
 
-    /* Inner solid icosahedron — very subtle fill ─────────────────── */
-    const solidMat = new THREE.MeshStandardMaterial({
-      color:       GOLD_DIM,
-      transparent: true,
-      opacity:     0.06,
-      roughness:   0.4,
-      metalness:   0.9,
-      wireframe:   false,
-    });
-    const solid = new THREE.Mesh(icoGeo, solidMat);
-    group.add(solid);
-
-    /* ── Gold particles in a sphere shell ─────────────────────────── */
     const positions = new Float32Array(PARTICLE_COUNT * 3);
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      /* Uniform distribution on a sphere shell, r ∈ [1.6, 2.6] */
-      const r     = 1.6 + Math.random() * 1.0;
+      const radius = 1.4 + Math.random() * 0.65;
       const theta = Math.acos(2 * Math.random() - 1);
-      const phi   = 2 * Math.PI * Math.random();
-      positions[i * 3]     = r * Math.sin(theta) * Math.cos(phi);
-      positions[i * 3 + 1] = r * Math.sin(theta) * Math.sin(phi);
-      positions[i * 3 + 2] = r * Math.cos(theta);
+      const phi = 2 * Math.PI * Math.random();
+      positions[i * 3] = radius * Math.sin(theta) * Math.cos(phi);
+      positions[i * 3 + 1] = radius * Math.sin(theta) * Math.sin(phi);
+      positions[i * 3 + 2] = radius * Math.cos(theta);
     }
-    const ptGeo = new THREE.BufferGeometry();
-    ptGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-
-    const ptMat = new THREE.PointsMaterial({
-      color:       GOLD,
-      size:        0.025,
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const particleMaterial = new THREE.PointsMaterial({
+      size: 0.026,
       transparent: true,
-      opacity:     0.55,
-      sizeAttenuation: true,
+      opacity: 0.6,
     });
-    const particles = new THREE.Points(ptGeo, ptMat);
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
     group.add(particles);
 
-    /* ── Resize handler ───────────────────────────────────────────── */
-    const onResize = () => {
-      if (!mount) return;
-      const w = mount.clientWidth;
-      const h = mount.clientHeight;
-      camera.aspect = w / h;
+    const size = () => {
+      const { clientWidth: width, clientHeight: height } = mount;
+      if (!width || !height) return;
+      const compact = width < 320;
+      wire.geometry = compact ? compactWire : detailedWire;
+      solid.geometry = compact ? compactCore : detailedCore;
+      particleGeometry.setDrawRange(0, compact ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    };
-    window.addEventListener("resize", onResize, { passive: true });
-
-    /* ── Mouse tracking ───────────────────────────────────────────── */
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = mount.getBoundingClientRect();
-      /* Normalise to –0.5 … 0.5 */
-      mouseRef.current.x = (e.clientX - rect.left) / rect.width  - 0.5;
-      mouseRef.current.y = (e.clientY - rect.top)  / rect.height - 0.5;
-    };
-    mount.addEventListener("mousemove", onMouseMove);
-
-    /* ── Animation loop ───────────────────────────────────────────── */
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-      rafRef.current = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-
-      /* Slow auto-rotation */
-      wireframe.rotation.y  = t * 0.18;
-      wireframe.rotation.x  = t * 0.07;
-      solid.rotation.y      = t * 0.18;
-      solid.rotation.x      = t * 0.07;
-      particles.rotation.y  = t * 0.06;
-
-      /* Smooth mouse-driven tilt on the whole group via lerp */
-      targetRef.current.x += (mouseRef.current.y * 0.6 - targetRef.current.x) * 0.05;
-      targetRef.current.y += (mouseRef.current.x * 0.6 - targetRef.current.y) * 0.05;
-      group.rotation.x = targetRef.current.x;
-      group.rotation.y = targetRef.current.y;
-
+      renderer.setPixelRatio(THREE.MathUtils.clamp(window.devicePixelRatio || 1, 1, 1.5));
+      renderer.setSize(width, height, false);
       renderer.render(scene, camera);
     };
-    animate();
 
-    /* ── Cleanup ──────────────────────────────────────────────────── */
-    return () => {
-      cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("resize", onResize);
-      mount.removeEventListener("mousemove", onMouseMove);
+    const applyTheme = () => {
+      const gold = getComputedStyle(mount).getPropertyValue("--scene-gold").trim();
+      wireMaterial.color.set(gold);
+      solidMaterial.color.set(gold);
+      particleMaterial.color.set(gold);
+      point.color.set(gold);
+      renderer.render(scene, camera);
+    };
 
-      icoGeo.dispose();
-      wireGeo.dispose();
-      wireMat.dispose();
-      solidMat.dispose();
-      ptGeo.dispose();
-      ptMat.dispose();
+    const resizeObserver = new ResizeObserver(size);
+    resizeObserver.observe(mount);
+    window.addEventListener("resize", size, { passive: true });
 
-      renderer.dispose();
-      if (mount.contains(renderer.domElement)) {
-        mount.removeChild(renderer.domElement);
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
+    size();
+    applyTheme();
+
+    const pointer = { x: 0, y: 0 };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const bounds = mount.getBoundingClientRect();
+      pointer.x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      pointer.y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    };
+    const resetPointer = () => { pointer.x = pointer.y = 0; };
+    mount.addEventListener("pointermove", onPointerMove);
+    mount.addEventListener("pointerleave", resetPointer);
+
+    let frame = 0;
+    let elapsed = 0;
+    let previousTime: number | undefined;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const animate = (now: number) => {
+      elapsed += previousTime === undefined ? 0 : (now - previousTime) / 1000;
+      previousTime = now;
+      core.rotation.set(elapsed * 0.07, elapsed * 0.18, 0);
+      particles.rotation.y = elapsed * 0.06;
+      group.rotation.x = THREE.MathUtils.lerp(group.rotation.x, pointer.y * 0.6, 0.05);
+      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, pointer.x * 0.6, 0.05);
+      renderer.render(scene, camera);
+      frame = requestAnimationFrame(animate);
+    };
+
+    let inView = false;
+    let contextLost = false;
+    const syncAnimation = () => {
+      cancelAnimationFrame(frame);
+      previousTime = undefined;
+      if (inView && !contextLost && !reducedMotion.matches) {
+        frame = requestAnimationFrame(animate);
       }
     };
-  }, [isMobile]);
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncAnimation();
+    });
+    visibility.observe(mount);
+    reducedMotion.addEventListener("change", syncAnimation);
 
-  /* Mobile / fallback render ───────────────────────────────────────── */
-  if (isMobile || webglFailed) {
-    return <GoldOrbFallback />;
-  }
+    const onContextLost = () => {
+      contextLost = true;
+      syncAnimation();
+      canvas.hidden = true;
+      setWebglFailed(true);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      reducedMotion.removeEventListener("change", syncAnimation);
+      resizeObserver.disconnect();
+      themeObserver.disconnect();
+      window.removeEventListener("resize", size);
+      mount.removeEventListener("pointermove", onPointerMove);
+      mount.removeEventListener("pointerleave", resetPointer);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      compactCore.dispose();
+      detailedCore.dispose();
+      compactWire.dispose();
+      detailedWire.dispose();
+      particleGeometry.dispose();
+      wireMaterial.dispose();
+      solidMaterial.dispose();
+      particleMaterial.dispose();
+      renderer.dispose();
+      canvas.remove();
+    };
+  }, []);
 
   return (
-    <div
-      ref={mountRef}
-      className="hidden lg:block w-80 h-80 xl:w-96 xl:h-96"
-      aria-hidden="true"
-      style={{ cursor: "none" }}
-    />
+    <div className="absolute inset-0" aria-hidden="true">
+      <div ref={mountRef} className="absolute inset-0" />
+      {webglFailed && <GoldOrbFallback />}
+    </div>
   );
 }

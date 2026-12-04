@@ -88,12 +88,12 @@ function validate(values: FormValues): FormErrors {
 
 /* ── Shared input style helpers ──────────────────────────────────────── */
 const inputBase =
-  "w-full rounded-xl px-4 py-3 text-sm text-zinc-200 placeholder-zinc-600 outline-none transition-all duration-200 bg-[#111113]";
+  "w-full rounded-xl px-4 py-3 text-sm text-secondary placeholder-subtle outline-none transition-all duration-200 bg-surface";
 
 const inputBorder = (hasError: boolean) =>
   hasError
     ? "border border-red-500/50 focus:border-red-400/70"
-    : "border border-white/[0.07] focus:border-[#C5A46D]/50";
+    : "border border-line focus:border-accent/50";
 
 /* ── Contact section ─────────────────────────────────────────────────── */
 export default function Contact() {
@@ -160,7 +160,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-[#0a0a0a] py-24 sm:py-32"
+      className="relative overflow-hidden bg-background py-16 sm:py-24 lg:py-32"
     >
       {/* Ambient glow — bottom-right */}
       <div
@@ -185,27 +185,27 @@ export default function Contact() {
               variants={fadeUp}
               className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium"
               style={{
-                color: "#C5A46D",
+                color: "var(--gold)",
                 borderColor: "rgba(197,164,109,0.2)",
                 background: "rgba(197,164,109,0.07)",
               }}
             >
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "#C5A46D" }} />
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--gold)" }} />
               Contact
             </motion.span>
 
             {/* Headline */}
             <motion.h2
               variants={fadeUp}
-              className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl"
+              className="text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl"
             >
               Have a project{" "}
-              <span style={{ color: "#C5A46D" }}>in mind?</span>
+              <span style={{ color: "var(--gold)" }}>in mind?</span>
             </motion.h2>
 
             <motion.p
               variants={fadeUp}
-              className="mt-5 text-base leading-relaxed text-zinc-400"
+              className="mt-5 text-base leading-relaxed text-muted"
             >
               I&apos;m open to full-time roles, contract work, and consulting
               engagements. If you have a product to build or a problem to
@@ -216,7 +216,7 @@ export default function Contact() {
             <motion.a
               variants={fadeUp}
               href="mailto:hassanaloush999@gmail.com"
-              className="mt-8 group inline-flex items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-medium text-zinc-300 transition-colors duration-200 hover:text-[#D8BD8A]"
+              className="mt-8 group inline-flex items-center gap-3 rounded-xl px-5 py-3.5 text-sm font-medium text-secondary transition-colors duration-200 hover:text-accent-hover"
               style={{
                 border: "1px solid rgba(197,164,109,0.15)",
                 background: "rgba(197,164,109,0.04)",
@@ -230,7 +230,7 @@ export default function Contact() {
                 (e.currentTarget as HTMLElement).style.background   = "rgba(197,164,109,0.04)";
               }}
             >
-              <span style={{ color: "#C5A46D" }}><MailIcon /></span>
+              <span style={{ color: "var(--gold)" }}><MailIcon /></span>
               hassanaloush999@gmail.com
             </motion.a>
 
@@ -244,18 +244,18 @@ export default function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors duration-200 hover:text-[#D8BD8A]"
+                className="flex items-center gap-2 text-sm font-medium text-subtle transition-colors duration-200 hover:text-accent-hover"
               >
                 <GitHubIcon />
                 hassan-developer-7
               </a>
-              <span className="h-4 w-px" style={{ background: "rgba(255,255,255,0.1)" }} />
+              <span className="h-4 w-px" style={{ background: "var(--line)" }} />
               <a
                 href="https://www.instagram.com/hassan.developer"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors duration-200 hover:text-[#D8BD8A]"
+                className="flex items-center gap-2 text-sm font-medium text-subtle transition-colors duration-200 hover:text-accent-hover"
               >
                 <InstagramIcon />
                 hassan.developer
@@ -273,15 +273,15 @@ export default function Contact() {
             <div
               className="relative overflow-hidden rounded-2xl p-7 sm:p-8"
               style={{
-                background: "#111113",
-                border: "1px solid rgba(255,255,255,0.06)",
-                boxShadow: "0 8px 40px rgba(0,0,0,0.4)",
+                background: "var(--surface)",
+                border: "1px solid var(--line)",
+                boxShadow: "0 8px 40px var(--panel-shadow)",
               }}
             >
               {/* Gold top accent */}
               <div
                 className="absolute inset-x-0 top-0 h-px"
-                style={{ background: "linear-gradient(90deg, transparent, #C5A46D, transparent)" }}
+                style={{ background: "linear-gradient(90deg, transparent, var(--gold), transparent)" }}
               />
 
               <AnimatePresence mode="wait">
@@ -297,7 +297,7 @@ export default function Contact() {
                   >
                     {/* Name */}
                     <div>
-                      <label htmlFor="name" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                      <label htmlFor="name" className="mb-1.5 block text-xs font-medium text-muted">
                         Your name
                       </label>
                       <input
@@ -310,16 +310,16 @@ export default function Contact() {
                         onChange={handleChange}
                         onBlur={handleBlur}
                         className={`${inputBase} ${inputBorder(!!errors.name)}`}
-                        style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,0.3)" }}
+                        style={{ boxShadow: "inset 0 1px 3px var(--field-shadow)" }}
                       />
                       {errors.name && (
-                        <p className="mt-1.5 text-xs text-red-400">{errors.name}</p>
+                        <p className="mt-1.5 text-xs text-red-700 dark:text-red-400">{errors.name}</p>
                       )}
                     </div>
 
                     {/* Email */}
                     <div>
-                      <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                      <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-muted">
                         Email address
                       </label>
                       <input
@@ -332,16 +332,16 @@ export default function Contact() {
                         onChange={handleChange}
                         onBlur={handleBlur}
                         className={`${inputBase} ${inputBorder(!!errors.email)}`}
-                        style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,0.3)" }}
+                        style={{ boxShadow: "inset 0 1px 3px var(--field-shadow)" }}
                       />
                       {errors.email && (
-                        <p className="mt-1.5 text-xs text-red-400">{errors.email}</p>
+                        <p className="mt-1.5 text-xs text-red-700 dark:text-red-400">{errors.email}</p>
                       )}
                     </div>
 
                     {/* Message */}
                     <div>
-                      <label htmlFor="message" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                      <label htmlFor="message" className="mb-1.5 block text-xs font-medium text-muted">
                         What are you working on?
                       </label>
                       <textarea
@@ -353,16 +353,16 @@ export default function Contact() {
                         onChange={handleChange}
                         onBlur={handleBlur}
                         className={`${inputBase} ${inputBorder(!!errors.message)} resize-none`}
-                        style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,0.3)" }}
+                        style={{ boxShadow: "inset 0 1px 3px var(--field-shadow)" }}
                       />
                       {errors.message && (
-                        <p className="mt-1.5 text-xs text-red-400">{errors.message}</p>
+                        <p className="mt-1.5 text-xs text-red-700 dark:text-red-400">{errors.message}</p>
                       )}
                     </div>
 
                     {/* Budget */}
                     <div>
-                      <label htmlFor="budget" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                      <label htmlFor="budget" className="mb-1.5 block text-xs font-medium text-muted">
                         Project range
                       </label>
                       <select
@@ -372,7 +372,7 @@ export default function Contact() {
                         onChange={handleChange}
                         onBlur={handleBlur}
                         className={`${inputBase} ${inputBorder(!!errors.budget)} appearance-none`}
-                        style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,0.3)" }}
+                        style={{ boxShadow: "inset 0 1px 3px var(--field-shadow)" }}
                       >
                         {BUDGET_OPTIONS.map((o) => (
                           <option key={o.value} value={o.value} disabled={o.value === ""}>
@@ -381,13 +381,13 @@ export default function Contact() {
                         ))}
                       </select>
                       {errors.budget && (
-                        <p className="mt-1.5 text-xs text-red-400">{errors.budget}</p>
+                        <p className="mt-1.5 text-xs text-red-700 dark:text-red-400">{errors.budget}</p>
                       )}
                     </div>
 
                     {/* API error */}
                     {apiError && (
-                      <p className="rounded-lg px-4 py-3 text-sm text-red-400"
+                      <p className="rounded-lg px-4 py-3 text-sm text-red-700 dark:text-red-400"
                         style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
                         {apiError}
                       </p>
@@ -438,15 +438,15 @@ export default function Contact() {
                       }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                        stroke="#C5A46D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                        stroke="var(--gold)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
                         className="h-7 w-7">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                     </div>
 
                     <div>
-                      <p className="text-lg font-semibold text-white">Message received.</p>
-                      <p className="mt-2 text-sm text-zinc-500">
+                      <p className="text-lg font-semibold text-foreground">Message received.</p>
+                      <p className="mt-2 text-sm text-subtle">
                         Thanks for reaching out — I&apos;ll get back to you
                         within one business day.
                       </p>
@@ -460,9 +460,9 @@ export default function Contact() {
                         setApiError(null);
                       }}
                       className="text-xs font-medium transition-colors duration-200"
-                      style={{ color: "#C5A46D" }}
-                      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#D8BD8A")}
-                      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#C5A46D")}
+                      style={{ color: "var(--gold)" }}
+                      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--gold-light)")}
+                      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--gold)")}
                     >
                       Send another message
                     </button>
