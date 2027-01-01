@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { Fragment, useState, useRef, useEffect } from "react";
 import { TiltCard } from "./Motion";
 import { animate, useInView, useReducedMotion, motion, type Variants } from "framer-motion";
 
@@ -61,6 +61,37 @@ function StatCard({ value, label, sub }: StatCard) {
 }
 
 /* ── About section ───────────────────────────────────────────────────── */
+const steps = [
+  ["Observe", "OLEA", "Two checkout requests can read the same stock count before either order commits."],
+  ["Deduce", "OLEA", "Both requests see one item left. The gap between reading and updating stock lets both customers buy it."],
+  ["Engineer", "OLEA", "Lock the inventory row inside the order transaction. The second checkout waits, then checks the updated quantity."],
+];
+
+function Pipeline() {
+  const [step, setStep] = useState(0);
+  return (
+    <div className="my-7">
+      <div role="group" aria-label="How I solve problems" className="pipeline flex flex-col sm:flex-row sm:items-center">
+        {steps.map(([label], i) => (
+          <Fragment key={label}>
+          {i > 0 && <span aria-hidden="true" className="pulse-link" />}
+          <button type="button" aria-pressed={i === step} aria-controls="example"
+            onClick={() => setStep(i)} onFocus={() => setStep(i)}
+            className="min-h-11 cursor-pointer rounded-full border border-line bg-surface px-3 font-mono text-xs text-muted aria-pressed:border-accent aria-pressed:text-accent">
+            0{i + 1}. {label}
+          </button>
+          </Fragment>
+        ))}
+      </div>
+      <div id="example" aria-live="polite" className="mt-4 min-h-24 border-l border-accent pl-4 text-sm leading-6 text-muted">
+        <motion.p key={step} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
+          <strong className="text-accent">{steps[step][1]} · </strong>{steps[step][2]}
+        </motion.p>
+      </div>
+    </div>
+  );
+}
+
 export default function About() {
   return (
     <section
@@ -111,6 +142,7 @@ export default function About() {
             <motion.p variants={fadeUp} className="mt-6 text-lg font-medium text-accent">
               Observe the patterns. Deduce the bottlenecks. Engineer the solution.
             </motion.p>
+            <Pipeline />
             <motion.p variants={fadeUp} className="mt-5 leading-relaxed text-muted">
               I’m Hassan Samir Alloush, a full-stack developer based in Salamiyah, Syria.
               I build web products with Next.js, NestJS and Laravel, from the first

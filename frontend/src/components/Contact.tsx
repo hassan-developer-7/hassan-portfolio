@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { recall } from "@/lib/visit";
+import { useSyncExternalStore, useState, type FormEvent, type ChangeEvent } from "react";
 import { Magnetic } from "./Motion";
 import QuickContact, { EMAIL } from "./QuickContact";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
@@ -81,6 +82,28 @@ const inputBorder = (hasError: boolean) =>
     : "border border-line focus:border-accent/50";
 
 /* ── Contact section ─────────────────────────────────────────────────── */
+function subscribe(listener: () => void) {
+  window.addEventListener("portfolio:interest", listener);
+  window.addEventListener("hashchange", listener);
+  return () => {
+    window.removeEventListener("portfolio:interest", listener);
+    window.removeEventListener("hashchange", listener);
+  };
+}
+
+function ContactNote() {
+  const interest = useSyncExternalStore(subscribe,
+    () => recall("interest") || (location.hash === "#contact" ? "direct" : ""), () => "");
+  return (
+    <p className="mb-5 text-sm leading-6 text-accent">
+      {interest === "AI" ? "Looking to ship safe AI in production? Let's talk."
+        : interest === "Commerce" ? "Need a rock-solid transactional backend? Let's build it."
+        : interest === "direct" ? "Short on time—I respect that. Drop a quick note or grab my CV."
+        : "Which problem would you like to solve first?"}
+    </p>
+  );
+}
+
 export default function Contact() {
   const [values, setValues] = useState<FormValues>({
     name: "", email: "", message: "", budget: "",
@@ -260,6 +283,7 @@ export default function Contact() {
                 style={{ background: "linear-gradient(90deg, transparent, var(--gold), transparent)" }}
               />
 
+              {!submitted && <ContactNote />}
               <AnimatePresence mode="wait">
                 {!submitted ? (
                   /* ── Form ──────────────────────────────── */

@@ -4,6 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import { GoldOrbFallback } from "./GoldOrbFallback";
 import { Magnetic } from "./Motion";
 import QuickContact from "./QuickContact";
+import { deductions } from "@/data/deductions";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
@@ -63,55 +64,56 @@ const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
 };
 
-/* ── Floating code badge (desktop overlay on 3D scene) ───────────────── */
-function CodeBadge() {
+const loops = [deductions[2], deductions[0], deductions[1]];
+
+function Terminal() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const allowed = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    if (paused || !ref.current || !("IntersectionObserver" in window)) return;
+    let visible = false;
+    let timer: number | undefined;
+    function sync() {
+      window.clearInterval(timer);
+      if (visible && allowed.matches && !document.hidden) {
+        timer = window.setInterval(() => setIndex(i => (i + 1) % loops.length), 6800);
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(ref.current);
+    allowed.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+      allowed.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [paused]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: [0, -6, 0] }}
-      transition={{
-        opacity: { duration: 0.6, delay: 0.9 },
-        y:       { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.9 },
-      }}
-      className="hidden lg:block absolute -bottom-6 -left-6 z-10"
-    >
-      <div
-        className="rounded-xl p-4 shadow-2xl"
-        style={{
-          background: "var(--surface)",
-          border: "1px solid rgba(197,164,109,0.18)",
-          boxShadow: "0 16px 40px var(--panel-shadow), 0 0 0 1px rgba(197,164,109,0.08)",
-          minWidth: "200px",
-        }}
-      >
-        {/* Traffic-light dots */}
-        <div className="mb-3 flex gap-1">
-          <span className="h-2 w-2 rounded-full bg-red-500/70"    />
-          <span className="h-2 w-2 rounded-full bg-yellow-500/70" />
-          <span className="h-2 w-2 rounded-full bg-green-500/70"  />
-        </div>
-        <pre className="font-mono text-[10px] leading-5 text-secondary">
-          <span style={{ color: "var(--gold)" }}>const</span>
-          <span className="text-foreground"> dev </span>
-          <span className="text-subtle">= {"{"}</span>{"\n"}
-          {"  "}
-          <span style={{ color: "var(--gold-light)" }}>name</span>
-          <span className="text-subtle">: </span>
-          <span className="text-green-800 dark:text-green-400">&quot;hassan&quot;</span>
-          <span className="text-subtle">,</span>{"\n"}
-          {"  "}
-          <span style={{ color: "var(--gold-light)" }}>status</span>
-          <span className="text-subtle">: </span>
-          <span className="text-green-800 dark:text-green-400">&quot;open&quot;</span>{"\n"}
-          <span className="text-subtle">{"}"}</span>
-          <span style={{ color: "var(--gold)" }}>;</span>
-        </pre>
-        <span
-          className="inline-block mt-0.5 h-3 w-0.5 animate-blink"
-          style={{ background: "var(--gold)" }}
-        />
+    <div ref={ref} className="absolute -bottom-8 left-0 z-10 hidden w-[21rem] rounded-2xl border border-accent/30 bg-surface/95 px-4 pb-4 font-mono shadow-2xl lg:block">
+      <div className="mb-3 flex items-center justify-between border-b border-line text-[11px] text-accent">
+        <span>Live Deduction Terminal</span>
+        <span>0{index + 1} / 03</span>
+        <button type="button" className="min-h-11 cursor-pointer motion-reduce:hidden"
+          onClick={() => setPaused(!paused)}>{paused ? "Resume" : "Pause"}</button>
+        <button type="button" className="hidden min-h-11 motion-reduce:block"
+          onClick={() => setIndex(i => (i + 1) % loops.length)}>Next</button>
       </div>
-    </motion.div>
+      <div key={index} className="terminal-lines text-[11px] leading-6">
+        {loops[index].map((line, i) => (
+          <p key={line} className={["text-muted", "text-foreground", "text-accent"][i]}>
+            {"> " + ["Observing", "Deduced", "Engineered"][i] + ": " + line + (i === 2 ? " ✓" : "")}
+          </p>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -337,15 +339,16 @@ export default function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* ── 3D scene + desktop code badge ─────────────── */}
+          {/* ── 3D scene + desktop terminal ─────────────── */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.4, ease: EASE_OUT }}
             className="relative aspect-square w-full max-w-[11rem] sm:max-w-[16rem] shrink-0 lg:max-w-[22rem] xl:max-w-[25rem]"
           >
+            <div aria-hidden="true" className="scene-halo" />
             <DeferredScene />
-            <CodeBadge />
+            <Terminal />
           </motion.div>
         </div>
 
