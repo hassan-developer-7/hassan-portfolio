@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { observe } from "@/lib/visit";
 import { Magnetic } from "./Motion";
 
 export const EMAIL = "ha5413425@gmail.com";
@@ -16,6 +17,7 @@ export default function QuickContact({ includeCV = false }: { includeCV?: boolea
     try {
       await navigator.clipboard.writeText(EMAIL);
       setStatus("Copied ✓");
+      observe("copy");
     } catch {
       setStatus("Select email");
     }

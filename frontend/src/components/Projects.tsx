@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { projects as fallback } from "@/data/projects";
 import { deductions } from "@/data/deductions";
+import { observe, recordInterest } from "@/lib/visit";
 import { fetchProjects } from "@/lib/api";
 import Architecture, { studies, type Selection } from "./Architecture";
 import { Magnetic, TiltCard } from "./Motion";
@@ -60,7 +61,10 @@ export default function Projects() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm italic text-muted">See how I think</span>
-        <button type="button" aria-pressed={deduce} onClick={() => setDeduce(!deduce)}
+        <button type="button" aria-pressed={deduce} onClick={() => {
+          if (!deduce) observe("deduction");
+          setDeduce(!deduce);
+        }}
           className="analysis-toggle relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-accent px-4 text-sm font-medium text-accent aria-pressed:bg-accent aria-pressed:text-background">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
@@ -101,6 +105,7 @@ export default function Projects() {
                       onClick={event => {
                         const trigger = event.currentTarget;
                         const rect = trigger.getBoundingClientRect();
+                        recordInterest(info.type === "Commerce" ? "Commerce" : "AI");
                         select({ study: info, trigger, x: (rect.left + rect.width / 2 - innerWidth / 2) * 0.35,
                           y: (rect.top + rect.height / 2 - innerHeight / 2) * 0.35 });
                       }}>View Architecture</button>
