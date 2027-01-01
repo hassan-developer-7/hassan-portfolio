@@ -45,7 +45,7 @@ function DeferredScene() {
       reduce.removeEventListener("change", sync);
     };
   }, []);
-  return <div aria-hidden="true" ref={ref} className="absolute inset-0">
+  return <div aria-hidden="true" ref={ref} className="pointer-events-auto absolute inset-0 touch-pan-y">
     {reduced ? <GoldOrbFallback /> : near ? <Hero3DScene /> : null}
   </div>;
 }
