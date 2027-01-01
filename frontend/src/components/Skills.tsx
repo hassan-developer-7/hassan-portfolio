@@ -28,22 +28,11 @@ interface SkillRow {
 }
 
 const SKILL_ROWS: SkillRow[] = [
-  {
-    category: "Frontend",
-    skills:   ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "Framer Motion", "Three.js", "Redux Toolkit"],
-  },
-  {
-    category: "Backend",
-    skills:   ["NestJS", "Node.js", "Express.js", "REST APIs", "JWT Auth", "Prisma ORM"],
-  },
-  {
-    category: "Databases",
-    skills:   ["PostgreSQL", "MongoDB", "SQLite", "Neon"],
-  },
-  {
-    category: "Engineering",
-    skills:   ["Git", "GitHub", "Linux", "Vite", "VS Code", "Cloudflare Pages"],
-  },
+  { category: "Frontend", skills: ["Next.js", "React", "TypeScript", "TanStack Query", "Tailwind CSS", "Alpine.js", "Three.js"] },
+  { category: "Backend", skills: ["Node.js", "NestJS", "PHP 8.3", "Laravel 12"] },
+  { category: "Data", skills: ["PostgreSQL", "MySQL", "Prisma", "Eloquent"] },
+  { category: "AI & Security", skills: ["Gemini AI", "Argon2id", "JWT", "RBAC"] },
+  { category: "Delivery", skills: ["Docker", "GitHub Actions", "Jest", "PHPUnit", "Playwright"] },
 ];
 
 /* ── Single skill chip ───────────────────────────────────────────────── */

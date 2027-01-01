@@ -1,6 +1,9 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
+import { GoldOrbFallback } from "./GoldOrbFallback";
+import { Magnetic } from "./Motion";
+import QuickContact from "./QuickContact";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
@@ -15,7 +18,34 @@ import DotGrid from "@/components/DotGrid";
 /* ── Three.js scene — SSR disabled ───────────────────────────────────── */
 const Hero3DScene = dynamic(() => import("@/components/Hero3DScene"), {
   ssr: false,
+  loading: GoldOrbFallback,
 });
+
+function DeferredScene() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    if (!ref.current || device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 ||
+        navigator.hardwareConcurrency <= 2 || !("IntersectionObserver" in window)) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let near = false;
+    const sync = () => setReady(near && !reduce.matches);
+    const observer = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      sync();
+    }, { rootMargin: "160px" });
+    observer.observe(ref.current);
+    reduce.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      reduce.removeEventListener("change", sync);
+    };
+  }, []);
+  return <div aria-hidden="true" ref={ref} className="absolute inset-0">
+    {ready ? <Hero3DScene /> : <GoldOrbFallback />}
+  </div>;
+}
 
 const STACK_BADGES = ["Next.js", "NestJS", "TypeScript", "PostgreSQL", "Three.js"];
 
@@ -115,7 +145,7 @@ function GoldSpotlight() {
   return (
     <div ref={sectionRef} className="absolute inset-0 pointer-events-none overflow-hidden">
       <motion.div
-        className="absolute w-[600px] h-[600px] rounded-full pointer-events-none"
+        className="motion-reduce:hidden hidden lg:block absolute w-[600px] h-[600px] rounded-full pointer-events-none"
         style={{
           background:
             "radial-gradient(circle, rgba(197,164,109,0.07) 0%, rgba(197,164,109,0.03) 40%, transparent 70%)",
@@ -133,7 +163,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen items-center overflow-hidden bg-background"
+      className="relative flex lg:min-h-screen items-center overflow-hidden bg-background"
     >
       <DotGrid />
       <GoldSpotlight />
@@ -145,7 +175,7 @@ export default function Hero() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-24 lg:px-8 lg:pt-24">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-8 pt-20 lg:pb-20 lg:px-8 lg:pt-24">
         <div className="flex flex-col items-center gap-6 lg:flex-row lg:gap-12 lg:items-center lg:justify-between">
 
           {/* ── Left: text ────────────────────────────────── */}
@@ -157,7 +187,7 @@ export default function Hero() {
           >
             <motion.div
               variants={itemVariants}
-              className="relative mb-5 grid size-20 place-items-center overflow-hidden rounded-full bg-surface text-lg font-semibold text-accent ring-1 ring-accent/65 shadow-[0_0_26px_rgb(197_164_109_/_25%)] sm:size-24"
+              className="relative mb-3 grid size-14 place-items-center overflow-hidden rounded-full bg-surface text-lg font-semibold text-accent ring-1 ring-accent/65 shadow-[0_0_26px_rgb(197_164_109_/_25%)] sm:size-24"
             >
               {avatarFailed ? (
                 <span aria-hidden="true">HSA</span>
@@ -177,19 +207,19 @@ export default function Hero() {
             {/* Available badge */}
             <motion.div
               variants={itemVariants}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium text-green-800 dark:text-green-400"
+              className="mb-3 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium text-green-800 dark:text-green-400"
               style={{ borderColor: "rgba(74,222,128,0.2)", background: "rgba(74,222,128,0.08)" }}
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
               </span>
-              Available for remote work worldwide
+              Available for Full-Stack Roles &amp; Freelance Projects
             </motion.div>
 
             <motion.h1
               variants={itemVariants}
-              className="text-balance text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl xl:text-6xl"
+              className="text-balance text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl xl:text-6xl"
             >
               Hassan Samir Alloush
             </motion.h1>
@@ -209,18 +239,14 @@ export default function Hero() {
               variants={itemVariants}
               className="mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg"
             >
-              From database schema to deployed UI — I own the full delivery
-              cycle using{" "}
-              <span className="text-secondary">Next.js</span>,{" "}
-              <span className="text-secondary">NestJS</span>, and{" "}
-              <span className="text-secondary">PostgreSQL</span> so your product
-              ships fast and scales further.
+              I build secure web apps with AI that people control.
+              My three production systems are covered by 490+ automated tests.
             </motion.p>
 
             {/* Stack badges */}
             <motion.div
               variants={itemVariants}
-              className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start"
+              className="mt-6 hidden lg:flex flex-wrap justify-center gap-2 lg:justify-start"
             >
               {STACK_BADGES.map((tech) => (
                 <span
@@ -239,15 +265,16 @@ export default function Hero() {
             {/* CTA buttons */}
             <motion.div
               variants={itemVariants}
-              className="mt-6 flex flex-wrap justify-center gap-4 lg:justify-start"
+              className="mt-5 flex flex-wrap justify-center gap-2 sm:gap-4 lg:justify-start"
             >
               {/* Primary — gold fill */}
+              <Magnetic>
               <motion.a
                 href="#projects"
                 whileHover={{ scale: 1.04, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="group inline-flex items-center min-h-11 gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#0a0a0a]"
+                className="group inline-flex items-center min-h-11 gap-2 rounded-full px-3 sm:px-5 py-3 text-sm font-semibold text-[#0a0a0a]"
                 style={{
                   background: "linear-gradient(135deg, #C5A46D, #D8BD8A)",
                   boxShadow: "0 4px 24px rgba(197,164,109,0.3)",
@@ -267,8 +294,10 @@ export default function Hero() {
                   />
                 </svg>
               </motion.a>
+              </Magnetic>
 
               {/* Download CV — ghost */}
+              <Magnetic>
               <motion.a
                 href="/Hassan_Alloush_CV.pdf"
                 download
@@ -277,7 +306,7 @@ export default function Hero() {
                 whileHover={{ scale: 1.04, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="group inline-flex items-center min-h-11 gap-2 rounded-full px-5 py-3 text-sm font-semibold text-secondary backdrop-blur-sm"
+                className="group inline-flex items-center min-h-11 gap-2 rounded-full px-3 sm:px-5 py-3 text-sm font-semibold text-secondary backdrop-blur-sm"
                 style={{
                   border: "1px solid rgba(197,164,109,0.2)",
                   background: "rgba(197,164,109,0.04)",
@@ -301,6 +330,10 @@ export default function Hero() {
                 </svg>
                 Download CV
               </motion.a>
+              </Magnetic>
+            </motion.div>
+            <motion.div variants={itemVariants} className="mt-2">
+              <QuickContact />
             </motion.div>
           </motion.div>
 
@@ -309,9 +342,9 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.4, ease: EASE_OUT }}
-            className="relative aspect-square w-full max-w-[18rem] shrink-0 lg:max-w-[22rem] xl:max-w-[25rem]"
+            className="relative aspect-square w-full max-w-[11rem] sm:max-w-[16rem] shrink-0 lg:max-w-[22rem] xl:max-w-[25rem]"
           >
-            <Hero3DScene />
+            <DeferredScene />
             <CodeBadge />
           </motion.div>
         </div>

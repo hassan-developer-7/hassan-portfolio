@@ -3,94 +3,92 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+const projects = [
+  {
+    category: Category.FullStack,
+    title: "Product Copilot — AI-Assisted Product Management Platform",
+    description: "A monorepo shares Zod contracts across the UI and API. Four allowlisted Gemini tools require human approval. Argon2id, two-role RBAC, optimistic locking and per-actor AI quotas protect updates. Multi-stage Docker builds run as non-root. 85 tests pass across 8 suites.",
+    stack: ["TypeScript", "Next.js 16", "NestJS 11", "PostgreSQL 17", "Prisma 7", "Gemini AI", "Docker", "GitHub Actions"],
+    githubUrl: "https://github.com/hassan-developer-7/product-copilot",
+    liveUrl: "",
+    featured: true,
+    order: 0,
+  },
+  {
+    category: Category.FullStack,
+    title: "ApplyFlow — AI-Powered Job Application Tracker",
+    description: "Eight Next.js routes use a same-origin API proxy, HttpOnly JWT cookies, Argon2id and strict per-user ownership checks. Lease locking and stale-result detection keep concurrent Gemini job analyses consistent. 29 tests pass across 14 backend, 4 frontend and 11 Playwright E2E cases.",
+    stack: ["TypeScript", "Next.js", "NestJS", "TanStack Query", "PostgreSQL", "Prisma", "Gemini AI", "Playwright", "Docker", "GitHub Actions"],
+    githubUrl: "https://github.com/hassan-developer-7/applyflow",
+    liveUrl: "",
+    featured: true,
+    order: 1,
+  },
+  {
+    category: Category.FullStack,
+    title: "OLEA — Café CMS, Online Ordering & Loyalty Platform",
+    description: "Transactional orders use pessimistic row locks to protect stock. Four-role RBAC, Sanctum, Google OAuth and OTP secure access. Staff can import 500 CSV/XLSX rows per upload with OpenSpout and reward customers via QR loyalty. 376 PHPUnit tests and 9 Playwright E2E scenarios.",
+    stack: ["PHP 8.3", "Laravel 12", "MySQL 8", "Alpine.js", "Tailwind CSS", "OpenSpout", "Playwright", "Docker", "GitHub Actions"],
+    githubUrl: "",
+    liveUrl: "",
+    featured: true,
+    order: 2,
+  },
+  {
+    category: Category.FullStack,
+    title: "Wathiq — Volunteering & NGO Platform",
+    description: "I built the volunteer CV interface, reusable Arabic RTL components, authentication flows and admin analytics dashboards, and integrated the REST APIs.",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "REST APIs"],
+    githubUrl: "https://github.com/eyadEbraheem/Wathiq",
+    liveUrl: "",
+    featured: false,
+    order: 3,
+  },
+  {
+    category: Category.FullStack,
+    title: "Agent Engineering Skills — AI Developer Tooling",
+    description: "A collection of evidence-driven agent skills that help AI coding assistants cite exact files and lines and standardize production full-stack workflows.",
+    stack: ["AI agents", "Developer tooling"],
+    githubUrl: "https://github.com/hassan-developer-7/agent-engineering-skills",
+    liveUrl: "",
+    featured: false,
+    order: 4,
+  }
+];
+
 async function main(): Promise<void> {
-  // ── Admin user ────────────────────────────────────────────────────────────
-  const email    = process.env.ADMIN_EMAIL    ?? 'admin@hassan.dev';
-  const password = process.env.ADMIN_PASSWORD ?? 'changeme123';
-
-  const passwordHash = await bcrypt.hash(password, 12);
-
-  await prisma.adminUser.upsert({
-    where:  { email },
-    update: { passwordHash },
-    create: { email, passwordHash },
-  });
-
-  console.log(`Admin user upserted: ${email}`);
-
-  // ── Real projects ─────────────────────────────────────────────────────────
-  const projects = [
-    {
-      title:       'Wathiq — Volunteering & NGO Platform',
-      description: 'Full-stack volunteering and NGO management platform featuring authentication, event discovery & management, notifications, volunteering CV generation, and admin analytics.',
-      category:    Category.FullStack,
-      stack:       ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'REST API'],
-      liveUrl:     'https://205.234.170.167.sslip.io/events',
-      githubUrl:   'https://github.com/hassan-developer-7/Wathiq',
-      featured:    true,
-      order:       0,
-    },
-    {
-      title:       'Hassan Developer — Luxury Full-Stack Portfolio',
-      description: 'High-craft dark-and-gold portfolio architecture with interactive 3D hero visuals, NestJS REST API, JWT-protected admin routes, and PostgreSQL persistence on Neon.',
-      category:    Category.FullStack,
-      stack:       ['Next.js', 'Three.js', 'Framer Motion', 'NestJS', 'Prisma', 'PostgreSQL'],
-      liveUrl:     'https://hassan-portfolio-ayv.pages.dev/',
-      githubUrl:   'https://github.com/hassan-developer-7/hassan-portfolio',
-      featured:    true,
-      order:       1,
-    },
-    {
-      title:       'Mystery Room — Interactive Full-Stack Game',
-      description: 'Interactive mystery web game with server-owned progression, clue & hint state management, keyboard accessibility, and full Arabic RTL support.',
-      category:    Category.FullStack,
-      stack:       ['React', 'TypeScript', 'Redux Toolkit', 'Node.js', 'Express'],
-      liveUrl:     'https://hamidalhaj.github.io/mystery-room-b4f/',
-      githubUrl:   'https://github.com/hassan-developer-7/mystery-room-b4f',
-      featured:    true,
-      order:       2,
-    },
-    {
-      title:       'Football Pitch Booking Platform',
-      description: 'Collaborative sports facility booking application featuring real-time pitch availability views, modular shared UI components, and streamlined reservation flows.',
-      category:    Category.Frontend,
-      stack:       ['React', 'TypeScript', 'Context API', 'Tailwind CSS'],
-      liveUrl:     '',
-      githubUrl:   'https://github.com/hassan-developer-7/Football-Pitch-Booking',
-      featured:    false,
-      order:       3,
-    },
-    {
-      title:       'B4F Hub — Community & Opportunities Platform',
-      description: 'Full-stack community hub connecting a modular React/TypeScript client with an Express REST API for posts, saved opportunities, and client-side state persistence.',
-      category:    Category.FullStack,
-      stack:       ['React', 'TypeScript', 'Redux Toolkit', 'Node.js', 'Express'],
-      liveUrl:     '',
-      githubUrl:   'https://github.com/hassan-developer-7/b4f-cohort8-salamiyah-react-node-bootcamp-2026',
-      featured:    false,
-      order:       4,
-    },
-    {
-      title:       'Next.js & NestJS Full-Stack Architecture',
-      description: 'Production-oriented full-stack monorepo combining Next.js App Router with modular NestJS backend services, DTO validation, and database integration.',
-      category:    Category.FullStack,
-      stack:       ['Next.js', 'NestJS', 'TypeScript', 'PostgreSQL', 'MongoDB'],
-      liveUrl:     '',
-      githubUrl:   'https://github.com/hassan-developer-7/b4f-cohort8-salamiyah-next-nest-bootcamp-2026',
-      featured:    false,
-      order:       5,
-    },
-  ];
-
-  for (const [i, project] of projects.entries()) {
-    await prisma.project.upsert({
-      where:  { id: i + 1 },
-      update: project,
-      create: project,
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+    await prisma.adminUser.upsert({
+      where: { email: ADMIN_EMAIL },
+      update: {},
+      create: { email: ADMIN_EMAIL, passwordHash: await bcrypt.hash(ADMIN_PASSWORD, 12) },
     });
   }
 
-  console.log(`Seeded ${projects.length} projects`);
+  await prisma.$transaction(async (tx) => {
+    await tx.project.updateMany({
+      where: { githubUrl: { in: [
+        'hassan-portfolio', 'mystery-room-b4f', 'Football-Pitch-Booking',
+        'b4f-cohort8-salamiyah-react-node-bootcamp-2026',
+        'b4f-cohort8-salamiyah-next-nest-bootcamp-2026',
+      ].map(repo => 'https://github.com/hassan-developer-7/' + repo) } },
+      data: { featured: false, order: 100 },
+    });
+    for (const project of projects) {
+      const existing = await tx.project.findFirst({
+        where: { OR: [
+          { title: project.title },
+          ...(project.githubUrl ? [{ githubUrl: project.githubUrl }] : []),
+        ] },
+      });
+      if (existing) {
+        await tx.project.update({ where: { id: existing.id }, data: project });
+      } else {
+        await tx.project.create({ data: project });
+      }
+    }
+  });
 }
 
 main()
