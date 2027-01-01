@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { observe } from "@/lib/visit";
 import { Magnetic } from "./Motion";
 
-export const EMAIL = "ha5413425@gmail.com";
+export const EMAIL = "hassan.alloush.dev@gmail.com";
 
 export default function QuickContact({ includeCV = false }: { includeCV?: boolean }) {
   const [status, setStatus] = useState("Copy Email");

@@ -20,7 +20,7 @@ export default function ConsoleSignature() {
 Inspecting the console? Good instinct. Always verify under the hood. — Hassan Alloush`,
       "color:#c5a46d;font:600 13px monospace"
     );
-    window.console.log("https://github.com/hassan-developer-7\nmailto:ha5413425@gmail.com");
+    window.console.log("https://github.com/hassan-developer-7\nmailto:hassan.alloush.dev@gmail.com");
   }, []);
   return null;
 }
