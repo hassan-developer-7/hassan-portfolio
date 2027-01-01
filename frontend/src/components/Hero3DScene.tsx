@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-const PARTICLE_COUNT = 120;
-const MOBILE_PARTICLE_COUNT = 48;
-
 import { GoldOrbFallback } from "./GoldOrbFallback";
+
+const PARTICLE_COUNT = 96;
 
 export default function Hero3DScene() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -21,7 +20,7 @@ export default function Hero3DScene() {
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: desktop.matches,
+        antialias: true,
         powerPreference: "low-power",
       });
     } catch {
@@ -46,10 +45,8 @@ export default function Hero3DScene() {
     scene.add(group);
     group.add(core);
 
-    const compactCore = new THREE.IcosahedronGeometry(1.15, 0);
-    const detailedCore = new THREE.IcosahedronGeometry(1.15, 1);
-    const compactWire = new THREE.WireframeGeometry(compactCore);
-    const detailedWire = new THREE.WireframeGeometry(detailedCore);
+    const orb = new THREE.IcosahedronGeometry(1.15, 1);
+    const edges = new THREE.WireframeGeometry(orb);
     const wireMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.8 });
     const solidMaterial = new THREE.MeshStandardMaterial({
       transparent: true,
@@ -57,8 +54,8 @@ export default function Hero3DScene() {
       roughness: 0.4,
       metalness: 0.7,
     });
-    const wire = new THREE.LineSegments(compactWire, wireMaterial);
-    const solid = new THREE.Mesh(compactCore, solidMaterial);
+    const wire = new THREE.LineSegments(edges, wireMaterial);
+    const solid = new THREE.Mesh(orb, solidMaterial);
     core.add(solid, wire);
 
     const positions = new Float32Array(PARTICLE_COUNT * 3);
@@ -82,31 +79,26 @@ export default function Hero3DScene() {
 
     const bead = new THREE.SphereGeometry(0.048, 12, 8);
     const beadMaterial = new THREE.MeshBasicMaterial();
-    const track = new THREE.RingGeometry(1.59, 1.596, 96);
+    const track = new THREE.RingGeometry(1.585, 1.601, 96);
     const trackMaterial = new THREE.MeshBasicMaterial({
-      transparent: true, opacity: 0.38, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.58, side: THREE.DoubleSide,
     });
-    const orbits = desktop.matches ? [-0.55, 0.55].map(angle => {
+    const orbits = [-0.55, 0.55].map(angle => {
       const ring = new THREE.Mesh(track, trackMaterial);
       ring.rotation.set(1.15, angle, 0);
       group.add(ring);
       const node = new THREE.Mesh(bead, beadMaterial);
       ring.add(node);
       return node;
-    }) : [];
+    });
 
     const size = () => {
       const { clientWidth: width, clientHeight: height } = mount;
       if (!width || !height) return;
-      const compact = !desktop.matches || width < 320;
-      wire.geometry = compact ? compactWire : detailedWire;
-      solid.geometry = compact ? compactCore : detailedCore;
-      particleGeometry.setDrawRange(0, compact ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(compact ? 1 : THREE.MathUtils.clamp(window.devicePixelRatio || 1, 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(width, height, false);
-      renderer.render(scene, camera);
     };
 
     const applyTheme = () => {
@@ -117,7 +109,6 @@ export default function Hero3DScene() {
       solidMaterial.color.set(gold);
       particleMaterial.color.set(gold);
       point.color.set(gold);
-      renderer.render(scene, camera);
     };
 
     const resizeObserver = new ResizeObserver(size);
@@ -181,7 +172,7 @@ export default function Hero3DScene() {
     const syncAnimation = () => {
       cancelAnimationFrame(frame);
       previousTime = undefined;
-      if (inView && !contextLost && !reducedMotion.matches) {
+      if (inView && !document.hidden && !contextLost && !reducedMotion.matches) {
         frame = requestAnimationFrame(animate);
       }
     };
@@ -190,6 +181,7 @@ export default function Hero3DScene() {
       syncAnimation();
     });
     visibility.observe(mount);
+    document.addEventListener("visibilitychange", syncAnimation);
     reducedMotion.addEventListener("change", syncAnimation);
 
     const onContextLost = () => {
@@ -198,11 +190,19 @@ export default function Hero3DScene() {
       canvas.hidden = true;
       setWebglFailed(true);
     };
+    const onContextRestored = () => {
+      contextLost = false;
+      canvas.hidden = false;
+      setWebglFailed(false);
+      syncAnimation();
+    };
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
     canvas.addEventListener("webglcontextlost", onContextLost);
 
     return () => {
       cancelAnimationFrame(frame);
       visibility.disconnect();
+      document.removeEventListener("visibilitychange", syncAnimation);
       window.removeEventListener("scroll", updateDepth);
       window.removeEventListener("resize", updateDepth);
       reducedMotion.removeEventListener("change", syncAnimation);
@@ -214,15 +214,14 @@ export default function Hero3DScene() {
       mount.removeEventListener("pointerup", onTouchEnd);
       mount.removeEventListener("pointercancel", onTouchEnd);
       mount.removeEventListener("pointerleave", resetPointer);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       bead.dispose();
       beadMaterial.dispose();
       track.dispose();
       trackMaterial.dispose();
-      compactCore.dispose();
-      detailedCore.dispose();
-      compactWire.dispose();
-      detailedWire.dispose();
+      orb.dispose();
+      edges.dispose();
       particleGeometry.dispose();
       wireMaterial.dispose();
       solidMaterial.dispose();

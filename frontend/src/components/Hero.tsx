@@ -19,32 +19,34 @@ import DotGrid from "@/components/DotGrid";
 /* ── Three.js scene — SSR disabled ───────────────────────────────────── */
 const Hero3DScene = dynamic(() => import("@/components/Hero3DScene"), {
   ssr: false,
-  loading: GoldOrbFallback,
+
 });
 
 function DeferredScene() {
   const ref = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [near, setNear] = useState(false);
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    if (!ref.current || device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 ||
-        navigator.hardwareConcurrency <= 2 || !("IntersectionObserver" in window)) return;
+    const mount = ref.current;
+    if (!mount) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let near = false;
-    const sync = () => setReady(near && !reduce.matches);
-    const observer = new IntersectionObserver(([entry]) => {
-      near = entry.isIntersecting;
-      sync();
-    }, { rootMargin: "160px" });
-    observer.observe(ref.current);
+    const sync = () => setReduced(reduce.matches);
+    sync();
     reduce.addEventListener("change", sync);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "160px" });
+    observer.observe(mount);
     return () => {
       observer.disconnect();
       reduce.removeEventListener("change", sync);
     };
   }, []);
   return <div aria-hidden="true" ref={ref} className="absolute inset-0">
-    {ready ? <Hero3DScene /> : <GoldOrbFallback />}
+    {reduced ? <GoldOrbFallback /> : near ? <Hero3DScene /> : null}
   </div>;
 }
 
@@ -344,7 +346,7 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.4, ease: EASE_OUT }}
-            className="relative aspect-square w-full max-w-[11rem] sm:max-w-[16rem] shrink-0 lg:max-w-[22rem] xl:max-w-[25rem]"
+            className="relative aspect-square w-full max-w-[15rem] sm:max-w-[16rem] shrink-0 lg:max-w-[22rem] xl:max-w-[25rem]"
           >
             <div aria-hidden="true" className="scene-halo" />
             <DeferredScene />
