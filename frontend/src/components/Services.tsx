@@ -18,7 +18,7 @@ export default function Services() {
         {services.map(([title, body, action], index) => (
           <motion.div key={title} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ delay: index * 0.08 }}>
-            <TiltCard className="flex flex-col items-start p-6">
+            <TiltCard beam className="flex flex-col items-start p-6">
               <svg className="mb-6 size-9 text-accent" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
                 <path d={["M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22", "M16 3 20 12 29 16 20 20 16 29 12 20 3 16 12 12Z M25 3V9 M22 6H28", "M3 5H29V27H3Z M3 11H29 M7 8H9 M8 16H16 M8 21H22"][index]} />
               </svg>

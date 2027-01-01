@@ -36,20 +36,14 @@ const SKILL_ROWS: SkillRow[] = [
 ];
 
 /* ── Single skill chip ───────────────────────────────────────────────── */
-function SkillChip({ label }: { label: string }) {
+function SkillChip({ label, index }: { label: string; index: number }) {
   return (
     <motion.span
-      whileHover={{
-        scale: 1.05,
-        borderColor: "rgba(197,164,109,0.45)",
-        color: "var(--gold-light)",
-        transition: { duration: 0.15 },
+      variants={{
+        hidden: { opacity: 0, y: 7 },
+        visible: { opacity: 1, y: 0, transition: { delay: index * 0.045, duration: 0.32 } },
       }}
-      className="inline-block cursor-default rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted"
-      style={{
-        border: "1px solid var(--line)",
-        background: "var(--wash)",
-      }}
+      className="skill-pill inline-block cursor-default rounded-lg border border-line bg-[var(--wash)] px-3.5 py-1.5 text-sm font-medium text-muted"
     >
       {label}
     </motion.span>
@@ -160,8 +154,8 @@ export default function Skills() {
 
               {/* Skill chips */}
               <div className="flex flex-wrap gap-2">
-                {row.skills.map((skill) => (
-                  <SkillChip key={skill} label={skill} />
+                {row.skills.map((skill, index) => (
+                  <SkillChip key={skill} label={skill} index={index} />
                 ))}
               </div>
             </motion.div>

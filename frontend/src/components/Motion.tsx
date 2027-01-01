@@ -8,7 +8,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user" skipAnimations={!!reduce}><ScrollProgress />{children}</MotionConfig>;
 }
 
-export function TiltCard({ children, className }: { children: ReactNode; className: string }) {
+export function TiltCard({ children, className, beam = false }: { beam?: boolean; children: ReactNode; className: string }) {
   function follow(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
@@ -20,7 +20,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
     style.setProperty("--yaw", (x - 0.5) * 5 + "deg");
   }
 
-  return <div onPointerMove={follow} className={"tilt-card relative h-full overflow-hidden rounded-2xl border border-line bg-surface " + className}>{children}</div>;
+  return <div data-beam={beam} onPointerMove={follow} className={"tilt-card relative h-full overflow-hidden rounded-2xl border border-line bg-surface " + className}>{children}</div>;
 }
 
 function ScrollProgress() {

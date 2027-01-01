@@ -169,3 +169,106 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.scene-halo, #projects::before, :is(#projects, #services, #skills) h2::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse, rgb(197 164 109 / 12%), transparent 70%);
+}
+.scene-halo { inset: -12%; }
+:is(#projects, #services, #skills) h2 { position: relative; isolation: isolate; }
+:is(#projects, #services, #skills) h2::before {
+  width: min(28rem, 95vw);
+  height: 12rem;
+  left: -4rem;
+  top: -4rem;
+}
+#projects::before {
+  inset: 0;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+  opacity: 0;
+  transition: opacity 350ms;
+}
+#projects[data-analysis="true"]::before { opacity: .8; }
+#projects[data-analysis="true"] .tilt-card { border-color: var(--gold); }
+.pulse-link {
+  align-self: center;
+  height: 22px;
+  width: 1px;
+  background: var(--gold);
+}
+@media (min-width: 640px) {
+  .pulse-link { flex: 1; min-width: 10px; height: 1px; }
+}
+@keyframes ambient-drift {
+  to { transform: translate3d(7%, -5%, 0); opacity: .55; }
+}
+@keyframes logic-pulse {
+  from { transform: translateX(-8px); opacity: 0; }
+  45% { opacity: 1; }
+  to { transform: translateX(32px); opacity: 0; }
+}
+@keyframes ring-pulse {
+  from { opacity: .65; }
+  to { transform: scale(1.08, 1.28); opacity: 0; }
+}
+@keyframes terminal-entry {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .terminal-lines p { animation: terminal-entry .55s ease-out both; }
+  .terminal-lines p:nth-child(2) { animation-delay: 1.2s; }
+  .terminal-lines p:nth-child(3) { animation-delay: 2.4s; }
+  .scene-halo, :is(#projects, #services, #skills) h2::before {
+    animation: ambient-drift 9s ease-in-out infinite alternate;
+  }
+  .analysis-toggle[aria-pressed="false"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--gold);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: ring-pulse 3s ease-out infinite;
+  }
+  .pulse-link { position: relative; max-width: 38px; }
+  .pulse-link::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    width: 8px;
+    height: 3px;
+    background: var(--gold-light);
+    box-shadow: 0 0 8px var(--gold);
+    animation: logic-pulse 2.8s ease-in-out infinite;
+  }
+  .pulse-link:last-of-type::after { animation-delay: 1.4s; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tilt-card[data-beam="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 2px;
+    background: radial-gradient(140px at var(--spot, 50% 0%), var(--gold-light), transparent);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .tilt-card[data-beam="true"]:hover::before { opacity: 1; }
+  .skill-pill { transition: color .2s, border-color .2s, box-shadow .2s; }
+  .skill-pill:hover {
+    color: var(--gold-light);
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgb(197 164 109 / 20%);
+  }
+}

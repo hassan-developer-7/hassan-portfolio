@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { projects as fallback } from "@/data/projects";
+import { deductions } from "@/data/deductions";
 import { fetchProjects } from "@/lib/api";
 import Architecture, { studies, type Selection } from "./Architecture";
 import { Magnetic, TiltCard } from "./Motion";
@@ -10,6 +11,26 @@ import { Magnetic, TiltCard } from "./Motion";
 const filters = ["All", "AI", "Commerce"] as const;
 const collaborations = ["Team of 4 · Collaborative", "Open-Source · AI Workflow"];
 const standards = ["490+ Automated Tests", "Docker & CI/CD", "Security-First (RBAC / Argon2id)", "Bilingual RTL/LTR"];
+
+function Analysis({ index, active }: { index: number; active: boolean }) {
+  const reduce = useReducedMotion();
+  return (
+    <AnimatePresence initial={false}>
+      {active && <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }}
+        animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+        transition={{ duration: reduce ? 0 : 0.26 }}>
+        <dl className="mb-5 space-y-3 border-l-2 border-accent bg-[var(--wash)] p-4 text-sm">
+          {deductions[index].map((line, i) => (
+            <div key={line}>
+              <dt className="font-mono text-xs text-accent">{["Symptom", "Deduction", "Fix"][i]} {i < 2 ? "→" : "✓"}</dt>
+              <dd className="mt-1 first-letter:uppercase">{line}</dd>
+            </div>
+          ))}
+        </dl>
+      </motion.div>}
+    </AnimatePresence>
+  );
+}
 
 export default function Projects() {
   const [projects, setProjects] = useState(fallback);
@@ -25,7 +46,7 @@ export default function Projects() {
   }, []);
 
   return (
-    <section id="projects" aria-labelledby="work-title" className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-24">
+    <section id="projects" data-analysis={deduce} aria-labelledby="work-title" className="relative isolate mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-24">
       <p className="font-mono text-xs tracking-widest text-accent">SELECTED WORK / 2027</p>
       <h2 id="work-title" className="mt-3 text-4xl font-bold tracking-tight">Projects</h2>
       <div className="my-7 flex flex-wrap items-center justify-between gap-4">
@@ -37,8 +58,10 @@ export default function Projects() {
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm italic text-muted">See how I think</span>
         <button type="button" aria-pressed={deduce} onClick={() => setDeduce(!deduce)}
-          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-accent px-4 text-sm font-medium text-accent aria-pressed:bg-accent aria-pressed:text-background">
+          className="analysis-toggle relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-accent px-4 text-sm font-medium text-accent aria-pressed:bg-accent aria-pressed:text-background">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
           </svg>
@@ -47,6 +70,7 @@ export default function Projects() {
             initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", stiffness: 420, damping: 22 }}>{deduce ? "ON" : "OFF"}</motion.span>
         </button>
+        </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-3">
         {projects.slice(0, studies.length).map((project, index) => {
@@ -57,7 +81,7 @@ export default function Projects() {
               initial={reduce ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
               transition={{ duration: reduce ? 0 : 0.45, delay: reduce ? 0 : index * 0.07 }}>
-              <TiltCard className="flex flex-col p-6">
+              <TiltCard beam className="flex flex-col p-6">
                 <div className="flex items-center justify-between font-mono text-xs text-accent">
                   <span>0{index + 1} / {info.type}</span><span>{info.tests}</span>
                 </div>
@@ -66,17 +90,7 @@ export default function Projects() {
                   <span className="mt-1 block text-base font-medium tracking-normal text-accent">{project.title.split(" — ")[1]}</span>
                 </h3>
                 <p className="my-5 text-sm leading-6 text-muted">{info.problem}</p>
-                <AnimatePresence initial={false}>
-                  {deduce && <motion.div key="note" className="overflow-hidden"
-                    initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }} transition={{ duration: reduce ? 0 : 0.26 }}>
-                    <div className="mb-5 border-l-2 border-accent bg-[var(--wash)] p-4 text-sm">
-                      <p className="font-mono text-xs text-accent">Engineering Deduction</p>
-                      <h4 className="my-2 font-semibold">{info.note}</h4>
-                      <p className="leading-6 text-muted">{info.reason}</p>
-                    </div>
-                  </motion.div>}
-                </AnimatePresence>
+                <Analysis index={index} active={deduce} />
                 <ul className="mt-auto flex flex-wrap gap-1.5">
                   {project.stack.map(tool => <li key={tool} className="rounded-md border border-line px-2 py-1 text-xs text-muted">{tool}</li>)}
                 </ul>
@@ -109,6 +123,7 @@ export default function Projects() {
               <p className="font-mono text-xs text-accent">{collaborations[i]}</p>
               <h4 className="mt-3 text-lg font-semibold">{project.title}</h4>
               <p className="my-4 grow text-sm leading-6 text-muted">{project.description}</p>
+              <Analysis index={studies.length + i} active={deduce} />
               <p className="text-xs text-muted">{project.stack.join(" · ")}</p>
               <a className="mt-2 inline-flex min-h-11 w-fit items-center text-sm font-semibold text-accent hover:underline"
                 href={project.githubUrl} aria-label={project.title + " on GitHub"}>GitHub ↗</a>

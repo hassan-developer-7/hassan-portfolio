@@ -82,6 +82,50 @@ function ThemeToggle() {
   );
 }
 
+const quotes = [
+  "There’s no magic in production. Just observation, logs and clean architecture.",
+  "Most bugs announce themselves long before they crash. You just have to watch closely.",
+  "Good architecture is a memory palace. Everything has an exact place.",
+  "Two customers bought the last croissant. I’d question the transaction before the baker.",
+];
+
+function Tea() {
+  const [count, setCount] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const timeout = window.setTimeout(() => setOpen(false), 6500);
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [open, count]);
+  return (
+    <>
+      <button type="button" title="Tea & Logic" aria-label="Tea & Logic"
+        onClick={() => { setCount(n => n + 1); setOpen(true); }}
+        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-accent hover:bg-[var(--wash)]">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 9h14v3a7 7 0 0 1-14 0ZM17 10h2a2.5 2.5 0 0 1 0 5h-2.7M2 21h17M8 6c2-2-2-2 0-4M12 6c2-2-2-2 0-4"/>
+        </svg>
+      </button>
+      <div role="status" className="absolute top-full right-4 w-[min(22rem,90vw)]">
+        <AnimatePresence>
+          {open && <motion.div key={count} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }} transition={{ duration: 0.18 }}
+            className="absolute w-full rounded-2xl border border-accent/40 bg-surface/90 p-5 pr-10 text-sm leading-6 shadow-xl backdrop-blur-xl">
+            <p className="mb-1 font-mono text-xs text-accent">Tea &amp; Logic</p>
+            {quotes[(count - 1) % quotes.length]}
+            <button type="button" aria-label="Dismiss quote" className="absolute top-0 right-0 size-11 cursor-pointer text-xl" onClick={() => setOpen(false)}>×</button>
+          </motion.div>}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -124,7 +168,7 @@ export default function Navbar() {
             &lt;
           </span>
           <span className="transition-colors duration-200 group-hover:text-accent-hover">
-            Hassan Samir Alloush
+            Hassan<span className="hidden lg:inline"> Samir Alloush</span>
           </span>
           <span
             className="font-mono text-lg transition-colors duration-200"
@@ -139,7 +183,7 @@ export default function Navbar() {
           variants={linkContainerVariants}
           initial="hidden"
           animate="visible"
-          className="hidden md:flex items-center gap-4 lg:gap-6"
+          className="hidden md:flex items-center gap-2 lg:gap-4"
         >
           {NAV_LINKS.map(({ label, href }) => (
             <motion.li key={label} variants={linkItemVariants}>
@@ -210,6 +254,7 @@ export default function Navbar() {
           </motion.li>
         </motion.ul>
 
+        <Tea />
         {/* ── Hamburger ──────────────────────────────────── */}
         <button
           type="button"
