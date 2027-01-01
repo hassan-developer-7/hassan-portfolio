@@ -1,3 +1,4 @@
+import Services from "@/components/Services";
 import Navbar   from "@/components/Navbar";
 import Hero     from "@/components/Hero";
 import Projects from "@/components/Projects";
@@ -12,6 +13,7 @@ export default function Home() {
       <main>
         <Hero />
         <Projects />
+        <Services />
         <About />
         <Skills />
         <Contact />

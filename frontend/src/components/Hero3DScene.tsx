@@ -6,16 +6,7 @@ import * as THREE from "three";
 const PARTICLE_COUNT = 120;
 const MOBILE_PARTICLE_COUNT = 48;
 
-function GoldOrbFallback() {
-  return (
-    <div className="absolute inset-5 grid place-items-center rounded-full bg-[radial-gradient(circle,var(--wash),transparent_70%)] text-accent">
-      <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" className="w-full max-w-48 opacity-80 motion-safe:animate-float">
-        <circle cx="80" cy="80" r="73" strokeDasharray="1 9" opacity=".5" />
-        <path d="M80 24 131 53v54l-51 29-51-29V53l51-29Zm0 0 32 56-32 56-32-56 32-56ZM29 53h102M29 107h102M29 53l51 83 51-83M29 107l51-83 51 83" />
-      </svg>
-    </div>
-  );
-}
+import { GoldOrbFallback } from "./GoldOrbFallback";
 
 export default function Hero3DScene() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -25,11 +16,12 @@ export default function Hero3DScene() {
     const mount = mountRef.current;
     if (!mount) return;
 
+    const desktop = matchMedia("(min-width: 1024px) and (pointer: fine)");
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: desktop.matches,
         powerPreference: "low-power",
       });
     } catch {
@@ -88,22 +80,39 @@ export default function Hero3DScene() {
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     group.add(particles);
 
+    const bead = new THREE.SphereGeometry(0.048, 12, 8);
+    const beadMaterial = new THREE.MeshBasicMaterial();
+    const track = new THREE.RingGeometry(1.59, 1.596, 96);
+    const trackMaterial = new THREE.MeshBasicMaterial({
+      transparent: true, opacity: 0.38, side: THREE.DoubleSide,
+    });
+    const orbits = desktop.matches ? [-0.55, 0.55].map(angle => {
+      const ring = new THREE.Mesh(track, trackMaterial);
+      ring.rotation.set(1.15, angle, 0);
+      group.add(ring);
+      const node = new THREE.Mesh(bead, beadMaterial);
+      ring.add(node);
+      return node;
+    }) : [];
+
     const size = () => {
       const { clientWidth: width, clientHeight: height } = mount;
       if (!width || !height) return;
-      const compact = width < 320;
+      const compact = !desktop.matches || width < 320;
       wire.geometry = compact ? compactWire : detailedWire;
       solid.geometry = compact ? compactCore : detailedCore;
       particleGeometry.setDrawRange(0, compact ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(THREE.MathUtils.clamp(window.devicePixelRatio || 1, 1, 1.5));
+      renderer.setPixelRatio(compact ? 1 : THREE.MathUtils.clamp(window.devicePixelRatio || 1, 1, 1.5));
       renderer.setSize(width, height, false);
       renderer.render(scene, camera);
     };
 
     const applyTheme = () => {
       const gold = getComputedStyle(mount).getPropertyValue("--scene-gold").trim();
+      beadMaterial.color.set(gold);
+      trackMaterial.color.set(gold);
       wireMaterial.color.set(gold);
       solidMaterial.color.set(gold);
       particleMaterial.color.set(gold);
@@ -122,7 +131,7 @@ export default function Hero3DScene() {
 
     const pointer = { x: 0, y: 0 };
     const onPointerMove = (event: PointerEvent) => {
-      if (!event.isPrimary) return;
+      if (!desktop.matches || !event.isPrimary) return;
       const bounds = mount.getBoundingClientRect();
       pointer.x = THREE.MathUtils.clamp((event.clientX - bounds.left) / bounds.width - 0.5, -0.5, 0.5);
       pointer.y = THREE.MathUtils.clamp((event.clientY - bounds.top) / bounds.height - 0.5, -0.5, 0.5);
@@ -139,15 +148,30 @@ export default function Hero3DScene() {
 
     let frame = 0;
     let elapsed = 0;
+    let depth = 0;
+    const updateDepth = () => {
+      depth = desktop.matches ? THREE.MathUtils.clamp(window.scrollY / window.innerHeight, 0, 1) : 0;
+    };
+    updateDepth();
+    window.addEventListener("scroll", updateDepth, { passive: true });
+    window.addEventListener("resize", updateDepth);
     let previousTime: number | undefined;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animate = (now: number) => {
       elapsed += previousTime === undefined ? 0 : (now - previousTime) / 1000;
       previousTime = now;
       core.rotation.set(elapsed * 0.07, elapsed * 0.18, 0);
+      orbits.forEach((node, i) => {
+        const angle = elapsed * (i ? -0.75 : 0.95) + i * Math.PI;
+        node.position.set(1.593 * Math.cos(angle), 1.593 * Math.sin(angle), 0);
+      });
+      group.position.z = THREE.MathUtils.lerp(group.position.z, -depth * 0.65, 0.07);
+      group.rotation.z = THREE.MathUtils.lerp(group.rotation.z, depth * 0.42, 0.07);
+      group.position.x = THREE.MathUtils.lerp(group.position.x, pointer.x * 0.28, 0.05);
+      group.position.y = THREE.MathUtils.lerp(group.position.y, -pointer.y * 0.2 - depth * 0.42, 0.05);
       particles.rotation.y = elapsed * 0.06;
       group.rotation.x = THREE.MathUtils.lerp(group.rotation.x, pointer.y * 0.6, 0.05);
-      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, pointer.x * 0.6, 0.05);
+      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, pointer.x * 0.6 + depth * 0.55, 0.05);
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
@@ -179,6 +203,8 @@ export default function Hero3DScene() {
     return () => {
       cancelAnimationFrame(frame);
       visibility.disconnect();
+      window.removeEventListener("scroll", updateDepth);
+      window.removeEventListener("resize", updateDepth);
       reducedMotion.removeEventListener("change", syncAnimation);
       resizeObserver.disconnect();
       themeObserver.disconnect();
@@ -189,6 +215,10 @@ export default function Hero3DScene() {
       mount.removeEventListener("pointercancel", onTouchEnd);
       mount.removeEventListener("pointerleave", resetPointer);
       canvas.removeEventListener("webglcontextlost", onContextLost);
+      bead.dispose();
+      beadMaterial.dispose();
+      track.dispose();
+      trackMaterial.dispose();
       compactCore.dispose();
       detailedCore.dispose();
       compactWire.dispose();

@@ -2,7 +2,8 @@ import { projects as staticProjects } from "@/data/projects";
 import type { Project, ProjectCategory } from "@/data/projects";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+  process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "") ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "");
 
 /* ── API response shapes ──────────────────────────────────────────────── */
 
@@ -50,15 +51,18 @@ function toProject(raw: ApiProject): Project {
  * (covers offline dev and Next.js static-generation builds).
  */
 export async function fetchProjects(): Promise<Project[]> {
+  if (!BASE_URL) return staticProjects;
   try {
     const res = await fetch(`${BASE_URL}/projects`, {
-      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) {
       throw new Error(`GET /projects responded with ${res.status}`);
     }
     const data: ApiProject[] = await res.json() as ApiProject[];
-    return data.map(toProject);
+    const live = new Map(data.map(row => [row.githubUrl || row.title, toProject(row)]));
+    if (!staticProjects.every(project => live.has(project.githubUrl || project.title))) return staticProjects;
+    return staticProjects.map(project => live.get(project.githubUrl || project.title) ?? project);
   } catch {
     // API unreachable or errored — return static fallback
     return staticProjects;

@@ -1,6 +1,8 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { useRef, useEffect } from "react";
+import { TiltCard } from "./Motion";
+import { animate, useInView, useReducedMotion, motion, type Variants } from "framer-motion";
 
 /* ── Shared ease ─────────────────────────────────────────────────────── */
 const EASE_OUT: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
@@ -24,35 +26,36 @@ interface StatCard {
 }
 
 const STATS: StatCard[] = [
-  { value: "6+",          label: "Shipped Full-Stack Apps", sub: "across web & API"       },
-  { value: "B.Sc. 2026",  label: "Computer Engineering",    sub: "Alwataniah University"  },
-  { value: "Full-Stack",  label: "Ownership",               sub: "DB → deployed UI"       },
-  { value: "End-to-End",  label: "Architecture",            sub: "schema to production"   },
+  { value: "490+", label: "Automated tests", sub: "Unit, integration and E2E" },
+  { value: "3", label: "Production full-stack systems", sub: "Product, commerce and careers" },
+  { value: "4", label: "AI tools", sub: "Human approval in Product Copilot" },
+  { value: "AI & security", label: "Engineering focus", sub: "Permissions and data isolation" },
 ];
 
 function StatCard({ value, label, sub }: StatCard) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const visible = useInView(ref, { once: true });
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const target = parseInt(value, 10);
+    const node = ref.current;
+    if (!node || !visible || reduce || !Number.isFinite(target)) return;
+    const animation = animate(0, target, {
+      duration: 0.9, ease: "easeOut",
+      onUpdate: n => { node.textContent = Math.round(n) + (value.endsWith("+") ? "+" : ""); },
+    });
+    return () => { animation.stop(); node.textContent = value; };
+  }, [visible, reduce, value]);
+
   return (
-    <motion.div
-      variants={fadeUp}
-      className="relative rounded-xl p-5 overflow-hidden"
-      style={{
-        background: "var(--surface)",
-        border: "1px solid var(--line)",
-      }}
-    >
-      {/* Gold top-edge accent */}
-      <div
-        className="absolute inset-x-0 top-0 h-px"
-        style={{ background: "linear-gradient(90deg, transparent, var(--gold), transparent)" }}
-      />
-      <p
-        className="text-2xl font-bold tracking-tight"
-        style={{ color: "var(--gold)" }}
-      >
-        {value}
-      </p>
-      <p className="mt-1 text-sm font-semibold text-foreground">{label}</p>
-      <p className="mt-0.5 text-xs text-subtle">{sub}</p>
+    <motion.div variants={fadeUp}>
+      <TiltCard className="p-4 sm:p-6">
+        <p className="text-xl font-bold tracking-tight text-accent tabular-nums sm:text-2xl">
+          <span className="sr-only">{value}</span><span aria-hidden="true" ref={ref}>{value}</span>
+        </p>
+        <p className="mt-2 text-sm font-semibold">{label}</p>
+        <p className="mt-1 text-xs text-muted">{sub}</p>
+      </TiltCard>
     </motion.div>
   );
 }
@@ -103,42 +106,21 @@ export default function About() {
               variants={fadeUp}
               className="text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl"
             >
-              Full-Stack Product Builder —{" "}
-              <span style={{ color: "var(--gold)" }}>
-                available worldwide.
-              </span>
+              How I approach a problem
             </motion.h2>
-
-            {/* Body paragraphs */}
-            <motion.p
-              variants={fadeUp}
-              className="mt-6 text-base leading-relaxed text-muted"
-            >
-              I&apos;m Hassan Samir Alloush — a Computer Engineer (graduating
-              2026) and full-stack developer based in Syria, open to remote
-              work worldwide. I design, build, and ship complete web products
-              across the entire stack: relational data modelling in{" "}
-              <span className="text-secondary">PostgreSQL</span> with{" "}
-              <span className="text-secondary">Prisma</span>, REST APIs in{" "}
-              <span className="text-secondary">NestJS</span>, and fast,
-              accessible UIs in{" "}
-              <span className="text-secondary">Next.js</span> with{" "}
-              <span className="text-secondary">TypeScript</span>.
+            <motion.p variants={fadeUp} className="mt-6 text-lg font-medium text-accent">
+              Observe the patterns. Deduce the bottlenecks. Engineer the solution.
             </motion.p>
-
-            <motion.p
-              variants={fadeUp}
-              className="mt-4 text-base leading-relaxed text-muted"
-            >
-              In 2026 I completed an intensive full-stack bootcamp at{" "}
-              <span className="text-secondary">Bytes4Future</span>, shipping
-              production-ready React, Next.js, and NestJS applications in a
-              team environment. I also bring structured programme coordination
-              experience from{" "}
-              <span className="text-secondary">STEP Organization</span> (2022 –
-              present), where I manage data, reporting, and cross-team
-              workflows. I take ownership of problems and deliver without
-              hand-holding.
+            <motion.p variants={fadeUp} className="mt-5 leading-relaxed text-muted">
+              I’m Hassan Samir Alloush, a full-stack developer based in Salamiyah, Syria.
+              I build web products with Next.js, NestJS and Laravel, from the first
+              database model to the interface people use every day.
+            </motion.p>
+            <motion.p variants={fadeUp} className="mt-4 leading-relaxed text-muted">
+              I start with the moments where timing matters. What happens when two
+              customers order the last item, or an AI response arrives after someone
+              edits a job listing? I work those cases into the design and write tests
+              to keep them covered.
             </motion.p>
 
             {/* Inline tech list */}
@@ -148,7 +130,7 @@ export default function About() {
             >
               {[
                 "Next.js", "React", "NestJS", "Node.js",
-                "TypeScript", "PostgreSQL", "Prisma", "MongoDB",
+                "TypeScript", "PostgreSQL", "Prisma", "Laravel", "Gemini AI",
               ].map((t) => (
                 <span
                   key={t}
