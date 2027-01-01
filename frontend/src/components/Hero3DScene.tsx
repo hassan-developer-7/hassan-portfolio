@@ -42,7 +42,10 @@ export default function Hero3DScene() {
 
     const group = new THREE.Group();
     const core = new THREE.Group();
-    scene.add(group);
+    const touchRotation = new THREE.Group();
+    touchRotation.rotation.order = "YXZ";
+    scene.add(touchRotation);
+    touchRotation.add(group);
     group.add(core);
 
     const orb = new THREE.IcosahedronGeometry(1.15, 1);
@@ -121,7 +124,32 @@ export default function Hero3DScene() {
     applyTheme();
 
     const pointer = { x: 0, y: 0 };
+    const drag = { id: -1, x: 0, y: 0, scale: 0, rotating: false };
+    let yaw = 0;
+    let pitch = 0;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return onPointerMove(event);
+      if (!event.isPrimary) return;
+      drag.id = event.pointerId;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      drag.scale = Math.PI / Math.max(1, mount.clientWidth);
+      drag.rotating = false;
+      mount.setPointerCapture(event.pointerId);
+    };
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        if (event.pointerId !== drag.id) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.rotating && Math.abs(dx) < Math.max(5, Math.abs(dy))) return;
+        drag.rotating = true;
+        yaw += dx * drag.scale;
+        pitch = THREE.MathUtils.clamp(pitch + dy * drag.scale, -0.85, 0.85);
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        return;
+      }
       if (!desktop.matches || !event.isPrimary) return;
       const bounds = mount.getBoundingClientRect();
       pointer.x = THREE.MathUtils.clamp((event.clientX - bounds.left) / bounds.width - 0.5, -0.5, 0.5);
@@ -129,13 +157,17 @@ export default function Hero3DScene() {
     };
     const resetPointer = () => { pointer.x = pointer.y = 0; };
     const onTouchEnd = (event: PointerEvent) => {
-      if (event.isPrimary && event.pointerType === "touch") resetPointer();
+      if (event.pointerId !== drag.id) return;
+      drag.id = -1;
+      drag.rotating = false;
+      pitch = 0;
     };
-    mount.addEventListener("pointerdown", onPointerMove);
-    mount.addEventListener("pointermove", onPointerMove);
-    mount.addEventListener("pointerup", onTouchEnd);
-    mount.addEventListener("pointercancel", onTouchEnd);
-    mount.addEventListener("pointerleave", resetPointer);
+    mount.addEventListener("pointerdown", onPointerDown, { passive: true });
+    mount.addEventListener("pointermove", onPointerMove, { passive: true });
+    mount.addEventListener("pointerup", onTouchEnd, { passive: true });
+    mount.addEventListener("pointercancel", onTouchEnd, { passive: true });
+    mount.addEventListener("lostpointercapture", onTouchEnd, { passive: true });
+    mount.addEventListener("pointerleave", resetPointer, { passive: true });
 
     let frame = 0;
     let elapsed = 0;
@@ -149,7 +181,11 @@ export default function Hero3DScene() {
     let previousTime: number | undefined;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animate = (now: number) => {
-      elapsed += previousTime === undefined ? 0 : (now - previousTime) / 1000;
+      const dt = previousTime === undefined ? 0 : Math.min((now - previousTime) / 1000, 0.1);
+      elapsed += dt;
+      const response = drag.rotating ? 22 : 7;
+      touchRotation.rotation.y = THREE.MathUtils.damp(touchRotation.rotation.y, yaw, response, dt);
+      touchRotation.rotation.x = THREE.MathUtils.damp(touchRotation.rotation.x, pitch, response, dt);
       previousTime = now;
       core.rotation.set(elapsed * 0.07, elapsed * 0.18, 0);
       orbits.forEach((node, i) => {
@@ -209,10 +245,11 @@ export default function Hero3DScene() {
       resizeObserver.disconnect();
       themeObserver.disconnect();
       window.removeEventListener("resize", size);
-      mount.removeEventListener("pointerdown", onPointerMove);
+      mount.removeEventListener("pointerdown", onPointerDown);
       mount.removeEventListener("pointermove", onPointerMove);
       mount.removeEventListener("pointerup", onTouchEnd);
       mount.removeEventListener("pointercancel", onTouchEnd);
+      mount.removeEventListener("lostpointercapture", onTouchEnd);
       mount.removeEventListener("pointerleave", resetPointer);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       canvas.removeEventListener("webglcontextlost", onContextLost);
@@ -233,7 +270,7 @@ export default function Hero3DScene() {
 
   return (
     <div className="absolute inset-0" aria-hidden="true">
-      <div ref={mountRef} className="absolute inset-0" style={{ touchAction: "pan-y" }} />
+      <div ref={mountRef} className="pointer-events-auto absolute inset-0 touch-pan-y" />
       {webglFailed && <GoldOrbFallback />}
     </div>
   );
